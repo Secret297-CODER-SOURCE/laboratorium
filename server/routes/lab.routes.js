@@ -4,6 +4,7 @@ import { authRequired, requireUnrestricted } from '../middleware/auth.js';
 import { requirePlatformAccess } from '../middleware/platform-access.js';
 import { requireTab } from '../middleware/tab-access.js';
 import * as labCtrl from '../controllers/lab.controller.js';
+import * as osintCtrl from '../controllers/osint-explorer.controller.js';
 
 const router = Router();
 
@@ -32,5 +33,14 @@ router.post('/ctf/:id/start', requireTab('dash.ctf'), asyncHandler(labCtrl.start
 router.post('/ctf/:id/stop', requireTab('dash.ctf'), asyncHandler(labCtrl.stopCtf));
 router.post('/ctf/:id/flag', requireTab('dash.ctf'), asyncHandler(labCtrl.submitFlag));
 router.post('/ctf/:id/hint/:stageId', requireTab('dash.ctf'), asyncHandler(labCtrl.unlockHint));
+
+router.get('/osint/catalog', requireTab('dash.lab'), asyncHandler(osintCtrl.studentCatalog));
+router.post('/osint/search', requireTab('dash.lab'), asyncHandler(osintCtrl.studentSearch));
+router.get('/osint/records/:datasetId/:recordId', requireTab('dash.lab'), asyncHandler(osintCtrl.studentRecord));
+router.get('/osint/investigations', requireTab('dash.lab'), asyncHandler(osintCtrl.listInvestigations));
+router.post('/osint/investigations', requireTab('dash.lab'), asyncHandler(osintCtrl.createInvestigation));
+router.get('/osint/investigations/:id', requireTab('dash.lab'), asyncHandler(osintCtrl.getInvestigation));
+router.patch('/osint/investigations/:id', requireTab('dash.lab'), asyncHandler(osintCtrl.saveInvestigation));
+router.delete('/osint/investigations/:id', requireTab('dash.lab'), asyncHandler(osintCtrl.deleteInvestigation));
 
 export default router;

@@ -32,6 +32,7 @@ export function renderOwnerTabs(active = 'overview', badges = {}) {
       { id: 'telegram', label: 'User-bot / Telegram', icon: 'chat' },
       { id: 'proxmox', label: 'Proxmox', icon: 'server' },
       { id: 'labs', label: 'Машини', icon: 'database' },
+      { id: 'osint', label: 'Бази розвідки', icon: 'target' },
       { id: 'storage', label: 'Сховище', icon: 'upload' },
       { id: 'errors', label: 'Журнал помилок', icon: 'warning' },
     ] },

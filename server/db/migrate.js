@@ -1468,6 +1468,20 @@ export function runMigrations(db) {
   if (!studyGroupKindCols.includes('kind')) {
     db.exec(`ALTER TABLE study_groups ADD COLUMN kind TEXT NOT NULL DEFAULT 'group'`);
   }
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS osint_investigations (
+      id TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL,
+      name TEXT NOT NULL,
+      graph_json TEXT NOT NULL DEFAULT '{"nodes":[],"edges":[]}',
+      created_at TEXT DEFAULT (datetime('now')) NOT NULL,
+      updated_at TEXT DEFAULT (datetime('now')) NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS idx_osint_investigations_user
+      ON osint_investigations(user_id, updated_at);
+  `);
 }
 
 function bootstrapCurrentMonthPayments(db) {

@@ -9,7 +9,8 @@ import * as storageCtrl from '../controllers/storage.controller.js';
 import * as statsCtrl from '../controllers/stats.controller.js';
 import * as attendanceCtrl from '../controllers/attendance.controller.js';
 import * as calendarCtrl from '../controllers/calendar.controller.js';
-import { uploadCtfAttachment } from '../middleware/upload.js';
+import { uploadCtfAttachment, uploadOsintDataset } from '../middleware/upload.js';
+import * as osintCtrl from '../controllers/osint-explorer.controller.js';
 import * as crmCtrl from '../controllers/crm.controller.js';
 import * as plannerCtrl from '../controllers/planner.controller.js';
 import * as telegramCtrl from '../controllers/telegram.controller.js';
@@ -218,5 +219,19 @@ router.post('/telegram/send-lead', requireRole('owner', 'developer'), asyncHandl
 router.post('/telegram/hw-group', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.sendHomeworkGroup));
 router.post('/telegram/pay-ask', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.askPaymentReminders));
 router.post('/telegram/reply', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.sendReply));
+
+router.get('/osint', requireRole('owner', 'developer'), asyncHandler(osintCtrl.adminList));
+router.get('/osint/inbox/preview', requireRole('owner', 'developer'), asyncHandler(osintCtrl.adminPreview));
+router.get('/osint/jobs/:id', requireRole('owner', 'developer'), asyncHandler(osintCtrl.adminJob));
+router.post('/osint/upload', requireRole('owner', 'developer'), (req, res, next) => {
+  uploadOsintDataset(req, res, (err) => {
+    if (err) return res.status(400).json({ error: err.message });
+    next();
+  });
+}, asyncHandler(osintCtrl.adminUpload));
+router.post('/osint/import-inbox', requireRole('owner', 'developer'), asyncHandler(osintCtrl.adminImportInbox));
+router.post('/osint/ingest-local', requireRole('owner', 'developer'), asyncHandler(osintCtrl.adminIngestLocal));
+router.patch('/osint/:id', requireRole('owner', 'developer'), asyncHandler(osintCtrl.adminRename));
+router.delete('/osint/:id', requireRole('owner', 'developer'), asyncHandler(osintCtrl.adminDelete));
 
 export default router;

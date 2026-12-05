@@ -130,3 +130,31 @@ export const uploadTaskSubmission = multer({
     cb(null, true);
   },
 }).array('files', config.uploads.maxTaskFiles);
+
+const OSINT_ALLOWED_EXT = ['.csv', '.txt', '.tsv', '.psv'];
+
+const osintStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    try {
+      cb(null, ensureDir(config.osint.inboxDir));
+    } catch (err) {
+      cb(err);
+    }
+  },
+  filename: (_req, file, cb) => {
+    const ext = extname(file.originalname || '').toLowerCase() || '.csv';
+    cb(null, `${Date.now()}-${randomBytes(6).toString('hex')}${ext}`);
+  },
+});
+
+export const uploadOsintDataset = multer({
+  storage: osintStorage,
+  limits: { fileSize: config.osint.maxUploadSize },
+  fileFilter: (_req, file, cb) => {
+    const ext = extname(file.originalname || '').toLowerCase();
+    if (!OSINT_ALLOWED_EXT.includes(ext)) {
+      return cb(new Error('Допустимі формати: csv, txt, tsv, psv'));
+    }
+    cb(null, true);
+  },
+}).single('file');

@@ -80,6 +80,7 @@
       </section>
 
       <nav class="dash-tools-dock" aria-label="Швидкі інструменти">
+        <a href="/dashboard.html?tab=lab&lab=osint"><strong>Розвідка</strong><span>Бази, граф, pivot</span></a>
         <a href="/dashboard.html?tab=lab&lab=tools"><strong>Workbench</strong><span>JWT, hashes, IOC, HTTP</span></a>
         <a href="/dashboard.html?tab=lab&lab=vm"><strong>Моя VM</strong><span>Proxmox, порти, файли</span></a>
         <a href="/dashboard.html?tab=lab&lab=docker"><strong>Docker</strong><span>Розгорнути контейнер</span></a>
@@ -355,6 +356,7 @@
         <div class="lab-subtabs">
           <button type="button" class="lab-subtab active" data-lab="vm" data-i18n="Моя машина">Моя машина</button>
           <button type="button" class="lab-subtab" data-lab="docker">Docker</button>
+          <button type="button" class="lab-subtab" data-lab="osint" data-i18n="Розвідка">Розвідка</button>
           <button type="button" class="lab-subtab" data-lab="tools" data-i18n="Інструменти">Інструменти</button>
         </div>
         <div id="lab-panel-vm">
@@ -384,6 +386,18 @@
               <button type="submit" class="btn btn--primary btn--sm" data-i18n="Розгорнути">Розгорнути</button>
             </form>
             <div id="docker-list" class="docker-list"></div>
+          </section>
+        </div>
+        <div id="lab-panel-osint" hidden>
+          <section class="dash-panel dash-panel--wide ox-panel">
+            <div class="panel-header">
+              <div>
+                <h2 data-i18n="Розвідка по базах">Розвідка по базах</h2>
+                <p data-i18n="Граф сутностей: насіння, Run Transform, Machines, collection. Клік, ПКМ, рамка, Alt-зв’язок, pivot між базами.">Граф сутностей: насіння, Run Transform, Machines, collection. Клік, ПКМ, рамка, Alt-зв’язок, pivot між базами.</p>
+              </div>
+              <span class="panel-tag" data-i18n="внутрішні бази">внутрішні бази</span>
+            </div>
+            <div id="osint-explorer" class="ox-explorer"></div>
           </section>
         </div>
         <div id="lab-panel-tools" hidden>

@@ -82,7 +82,11 @@ test('C7 student tools dock + lab subtabs are wired into the cabinet', () => {
   const css = read('public/dashboard.css');
   assert.match(html, /dash-tools-dock/);
   assert.match(html, /tab=lab&lab=tools/);
+  assert.match(html, /tab=lab&lab=osint/);
+  assert.match(html, /data-lab="osint"/);
+  assert.match(html, /id="osint-explorer"/);
   assert.match(js, /function applyLabSubtab/);
+  assert.match(js, /initOsintExplorer/);
   const ids = WORKBENCH_TOOLS.map((t) => t.id);
   assert.ok(ids.includes('timestamp'));
   assert.ok(ids.includes('case'));

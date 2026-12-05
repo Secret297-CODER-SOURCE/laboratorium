@@ -14,7 +14,11 @@ function readPackageVersion() {
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
+const repoRoot = join(__dirname, '..', '..');
 
+if (existsSync(join(repoRoot, '.env'))) {
+  loadEnv({ path: join(repoRoot, '.env') });
+}
 if (existsSync(join(root, '.env'))) {
   loadEnv({ path: join(root, '.env') });
 }
@@ -56,6 +60,9 @@ if (isProd && jwtSecret.length < 32) {
   throw new Error('[config] JWT_SECRET must be at least 32 characters in production.');
 }
 
+const databasePath = env('DATABASE_PATH', join(repoRoot, 'data', 'laboratorium.db'));
+const osintDir = env('OSINT_DIR', join(dirname(databasePath), 'osint'));
+
 export const config = {
   env: env('NODE_ENV', 'development'),
   port: envInt('PORT', 3000),
@@ -67,7 +74,7 @@ export const config = {
   },
 
   db: {
-    path: env('DATABASE_PATH', join(root, 'data', 'laboratorium.db')),
+    path: databasePath,
     seed: envBool('SEED_DATABASE', true),
   },
 
@@ -148,6 +155,26 @@ export const config = {
     maxCtfAttachmentSize: envInt('MAX_CTF_ATTACHMENT_SIZE_MB', 25) * 1024 * 1024,
     maxTaskFileSize: envInt('MAX_TASK_FILE_SIZE_MB', 30) * 1024 * 1024,
     maxTaskFiles: envInt('MAX_TASK_FILES', 6),
+  },
+
+  osint: {
+    dir: osintDir,
+    dbPath: env('OSINT_DB_PATH', join(osintDir, 'explorer.sqlite')),
+    inboxDir: env('OSINT_INBOX_DIR', join(osintDir, 'inbox')),
+    localRoots: env('OSINT_LOCAL_ROOTS', ''),
+    externalCatalog: env(
+      'OSINT_EXTERNAL_CATALOG',
+      join(process.env.HOME || '', 'multi-database-explorer', 'data', 'catalog.sqlite'),
+    ),
+    externalDatasets: env(
+      'OSINT_EXTERNAL_DATASETS',
+      join(process.env.HOME || '', 'multi-database-explorer', 'data', 'datasets'),
+    ),
+    duckdbPython: env(
+      'OSINT_DUCKDB_PYTHON',
+      join(process.env.HOME || '', 'multi-database-explorer', '.venv', 'bin', 'python'),
+    ),
+    maxUploadSize: envInt('MAX_OSINT_UPLOAD_MB', 2048) * 1024 * 1024,
   },
 
   proxmox: {

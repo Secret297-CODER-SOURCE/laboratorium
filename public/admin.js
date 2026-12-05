@@ -43,6 +43,9 @@ import {
   renderLabsPanel, bindLabsPanelEvents,
 } from '/admin-labs-panel.js';
 import {
+  renderOsintPanel, bindOsintPanelEvents, loadOsintAdminData,
+} from '/admin-osint-panel.js';
+import {
   renderManualsPanel, bindManualsPanelEvents, loadManualsAdminData,
 } from '/admin-manuals-panel.js';
 import { initNumberInputs } from '/number-inputs.js';
@@ -106,6 +109,7 @@ let quizzesAdminData = { quizzes: [] };
 let statsAdminData = null;
 let storageAdminData = { servers: [], assets: [] };
 let labsAdminData = [];
+let osintAdminData = { datasets: [], inbox: [] };
 let manualsAdminData = { manuals: [], directions: [], groups: [] };
 let ownerGroupsData = { groups: [], programs: [], directions: [], teachers: [] };
 let teacherDirections = [];
@@ -348,6 +352,12 @@ async function load() {
     } catch { labsAdminData = []; }
   }
 
+  if (role === 'owner' && ownerTab === 'osint') {
+    try {
+      osintAdminData = await loadOsintAdminData();
+    } catch { osintAdminData = { datasets: [], inbox: [] }; }
+  }
+
   if (role === 'owner' && ownerTab === 'manuals') {
     try {
       manualsAdminData = await loadManualsAdminData();
@@ -572,6 +582,8 @@ async function load() {
       html += renderStoragePanel(storageAdminData);
     } else if (ownerTab === 'labs') {
       html += renderLabsPanel(labsAdminData);
+    } else if (ownerTab === 'osint') {
+      html += renderOsintPanel(osintAdminData);
     } else if (ownerTab === 'schedule') {
       const schedGroups = window.__scheduleGroups || groups || [];
       const gf = new URLSearchParams(location.search).get('groupId') || '';
@@ -746,6 +758,9 @@ function bindEvents(role, panelPrograms = [], teacherGroups = []) {
   }
   if (role === 'owner' && (ownerTab === 'labs' || ownerTab === 'proxmox')) {
     bindLabsPanelEvents(labsAdminData, showToast, load);
+  }
+  if (role === 'owner' && ownerTab === 'osint') {
+    bindOsintPanelEvents(showToast, load);
   }
   if (role === 'owner' && ownerTab === 'manuals') {
     bindManualsPanelEvents(showToast, load);

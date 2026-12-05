@@ -7,6 +7,7 @@ import { initSiteHeader, refreshAppNav } from '/site-header.js';
 import { loadTabAccess, dashTabAllowed, firstAllowedDashTab, setAllowedTabs } from '/tab-access.js';
 import { initI18n, t, getLocale } from '/i18n.js';
 import { initLabTools } from '/lab-tools.js';
+import { initOsintExplorer } from '/osint-explorer.js';
 import { showConfirm, showForm } from '/dialog.js';
 import { loadSandboxInfo, initCodeEditor } from '/code-editor.js';
 import { loadCircuitsInfo, initCircuitsLab } from '/circuits-lab.js';
@@ -423,18 +424,21 @@ function setupDashTabs(canWriteArticles) {
 }
 
 function applyLabSubtab(name) {
-  const allowed = ['vm', 'docker', 'tools'];
+  const allowed = ['vm', 'docker', 'tools', 'osint'];
   const fromUrl = new URLSearchParams(location.search).get('lab');
   const lab = allowed.includes(name) ? name : (allowed.includes(fromUrl) ? fromUrl : 'vm');
   document.querySelectorAll('.lab-subtab').forEach((t) => t.classList.toggle('active', t.dataset.lab === lab));
   const vm = document.getElementById('lab-panel-vm');
   const docker = document.getElementById('lab-panel-docker');
   const tools = document.getElementById('lab-panel-tools');
+  const osint = document.getElementById('lab-panel-osint');
   if (!vm || !docker || !tools) return;
   vm.hidden = lab !== 'vm';
   docker.hidden = lab !== 'docker';
   tools.hidden = lab !== 'tools';
+  if (osint) osint.hidden = lab !== 'osint';
   if (lab === 'tools') initLabTools();
+  if (lab === 'osint') initOsintExplorer(document.getElementById('osint-explorer'));
   const url = new URL(location.href);
   if (lab === 'vm') url.searchParams.delete('lab');
   else url.searchParams.set('lab', lab);
