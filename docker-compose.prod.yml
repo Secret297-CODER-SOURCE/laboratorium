@@ -65,6 +65,9 @@ x-app-env: &app-env
   LAB_VM_SSH_USER: ${LAB_VM_SSH_USER:-lab}
   LAB_VM_SSH_PORT: ${LAB_VM_SSH_PORT:-22}
   STATIC_VERSION: ${STATIC_VERSION:-}
+  OSINT_EXTERNAL_CATALOG: ${OSINT_EXTERNAL_CATALOG:-/app/data/osint-explorer/catalog.sqlite}
+  OSINT_EXTERNAL_DATASETS: ${OSINT_EXTERNAL_DATASETS:-/app/data/osint-explorer/datasets}
+  OSINT_DUCKDB_PYTHON: ${OSINT_DUCKDB_PYTHON:-python3}
 
 services:
   app:
@@ -85,6 +88,8 @@ services:
       - lab-data:/app/data
       # CTF labs on the same host (LAB_USE_LOCAL_DOCKER=true):
       - /var/run/docker.sock:/var/run/docker.sock
+      # Optional host bind if archives are not inside lab-data:
+      # - /opt/osint-explorer:/app/data/osint-explorer:ro
     networks:
       - lab
     restart: always

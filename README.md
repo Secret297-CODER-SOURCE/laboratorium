@@ -130,7 +130,8 @@ server/
 
 - **Multi-stage build** — компіляція `better-sqlite3` у builder
 - **Non-root user** `lab` (uid 1001)
-- **Volume** `lab-data` для SQLite та uploads
+- **DuckDB** у образі app (`python3`) — OSINT-пошук по parquet на сайті
+- **Volume** `lab-data` для SQLite, uploads і `/app/data/osint-explorer`
 - **Healthcheck** `GET /api/health`
 - **Production:** `docker-compose.prod.yml` — app + nginx у Docker, [DEPLOY.md](./DEPLOY.md)
 - **CTF:** `npm run ctf:build` → образ `laboratorium/ctf-lab:latest`

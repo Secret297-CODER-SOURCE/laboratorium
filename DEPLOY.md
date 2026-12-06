@@ -75,9 +75,30 @@ Internet :80 / :443
    │   app   │  Node.js + SQLite + uploads
    └─────────┘
         │
-   volume lab-data  →  /app/data (БД, recordings, chat)
+   volume lab-data  →  /app/data (БД, recordings, chat, OSINT + DuckDB)
    volume certbot-* →  Let's Encrypt certs
 ```
+
+DuckDB стоїть **в образі app** (`python3` + пакет `duckdb`). Пошук по великих OSINT-архівах іде на сайті, не на окремій машині.
+
+Один раз залити parquet (~17 ГБ) у volume:
+
+```bash
+# з Mac, де лежить Multi-Database Explorer
+./scripts/sync-osint-explorer.sh root@YOUR_SERVER:/opt/osint-explorer
+```
+
+На сервері скопіювати в volume `lab-data` (шлях у контейнері — `/app/data/osint-explorer`):
+
+```bash
+docker run --rm \
+  -v lab-data:/data \
+  -v /opt/osint-explorer:/src:ro \
+  debian:bookworm-slim \
+  bash -c 'mkdir -p /data/osint-explorer && cp -a /src/. /data/osint-explorer/'
+```
+
+Coolify: ті самі шляхи вже в образі (`OSINT_DUCKDB_PYTHON=python3`, catalog/datasets під `/app/data/osint-explorer`). Після копії — Redeploy, бази з’являться в Лаб → Розвідка.
 
 | Контейнер | Роль |
 |-----------|------|

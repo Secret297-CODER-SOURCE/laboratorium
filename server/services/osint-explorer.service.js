@@ -73,6 +73,14 @@ function getExplorerDb() {
     );
     CREATE INDEX IF NOT EXISTS idx_osint_columns_dataset ON osint_columns(dataset_id);
   `);
+  try {
+    const linked = syncParquetCatalog(explorerDb);
+    if (linked.linked) {
+      console.log(`[osint] linked ${linked.linked} parquet datasets (${linked.totalRows} rows)`);
+    }
+  } catch {
+    /* catalog path missing or unreadable — sqlite dumps still work */
+  }
   return explorerDb;
 }
 
@@ -416,6 +424,7 @@ async function extractZipCsv(zipPath, destDir) {
 
 export async function ingestLocalDumps() {
   osintDir();
+  const parquet = syncParquetCatalog(getExplorerDb());
   const copied = [];
   for (const src of collectLocalSources()) {
     if (src.toLowerCase().endsWith('.zip')) {
@@ -452,7 +461,6 @@ export async function ingestLocalDumps() {
     }));
     seen.add(filename.toLowerCase());
   }
-  const parquet = syncParquetCatalog(getExplorerDb());
   return { copied: copied.map((p) => basename(p)), jobs: jobsStarted, parquet };
 }
 

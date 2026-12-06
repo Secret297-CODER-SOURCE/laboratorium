@@ -22,8 +22,13 @@ export function configureParquet(opts = {}) {
   if (opts.duckdbPython) runtime.duckdbPython = opts.duckdbPython;
 }
 
+function isOnPath(bin) {
+  return Boolean(bin) && !bin.includes('/') && !bin.startsWith('.');
+}
+
 function pythonBin() {
-  if (runtime.duckdbPython && existsSync(runtime.duckdbPython)) return runtime.duckdbPython;
+  const preferred = runtime.duckdbPython;
+  if (preferred && (isOnPath(preferred) || existsSync(preferred))) return preferred;
   const venv = join(homeExplorer, '.venv', 'bin', 'python');
   if (existsSync(venv)) return venv;
   return 'python3';

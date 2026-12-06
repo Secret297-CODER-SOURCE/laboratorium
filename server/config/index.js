@@ -63,6 +63,17 @@ if (isProd && jwtSecret.length < 32) {
 const databasePath = env('DATABASE_PATH', join(repoRoot, 'data', 'laboratorium.db'));
 const osintDir = env('OSINT_DIR', join(dirname(databasePath), 'osint'));
 
+function defaultOsintExplorerDir() {
+  const bundled = join(dirname(databasePath), 'osint-explorer');
+  if (existsSync(join(bundled, 'catalog.sqlite'))) return bundled;
+  const home = join(process.env.HOME || '', 'multi-database-explorer', 'data');
+  if (existsSync(join(home, 'catalog.sqlite'))) return home;
+  return bundled;
+}
+
+const osintExplorerDir = env('OSINT_EXPLORER_DIR', defaultOsintExplorerDir());
+const homeDuckdb = join(process.env.HOME || '', 'multi-database-explorer', '.venv', 'bin', 'python');
+
 export const config = {
   env: env('NODE_ENV', 'development'),
   port: envInt('PORT', 3000),
@@ -162,17 +173,12 @@ export const config = {
     dbPath: env('OSINT_DB_PATH', join(osintDir, 'explorer.sqlite')),
     inboxDir: env('OSINT_INBOX_DIR', join(osintDir, 'inbox')),
     localRoots: env('OSINT_LOCAL_ROOTS', ''),
-    externalCatalog: env(
-      'OSINT_EXTERNAL_CATALOG',
-      join(process.env.HOME || '', 'multi-database-explorer', 'data', 'catalog.sqlite'),
-    ),
-    externalDatasets: env(
-      'OSINT_EXTERNAL_DATASETS',
-      join(process.env.HOME || '', 'multi-database-explorer', 'data', 'datasets'),
-    ),
+    explorerDir: osintExplorerDir,
+    externalCatalog: env('OSINT_EXTERNAL_CATALOG', join(osintExplorerDir, 'catalog.sqlite')),
+    externalDatasets: env('OSINT_EXTERNAL_DATASETS', join(osintExplorerDir, 'datasets')),
     duckdbPython: env(
       'OSINT_DUCKDB_PYTHON',
-      join(process.env.HOME || '', 'multi-database-explorer', '.venv', 'bin', 'python'),
+      existsSync(homeDuckdb) ? homeDuckdb : 'python3',
     ),
     maxUploadSize: envInt('MAX_OSINT_UPLOAD_MB', 2048) * 1024 * 1024,
   },

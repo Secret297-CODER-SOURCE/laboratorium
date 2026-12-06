@@ -30,7 +30,7 @@ export function renderOsintPanel(data = {}) {
         </label>
       </div>
     </div>
-    <p class="admin-header-sub">Учні шукають по цих таблицях у Лаб → Розвідка і збирають граф сутностей. Файли лишаються на сервері, не в git.</p>
+    <p class="admin-header-sub">Великі архіви (parquet, сотні мільйонів рядків) підхоплюються самі при старті — без повторного імпорту. CSV можна додати кнопкою нижче. Учні шукають у Лаб → Розвідка.</p>
     <div id="osint-job-status" class="empty-state" hidden></div>
     <div class="stats-table-wrap">
       <table class="stats-table">
@@ -118,7 +118,8 @@ export function bindOsintPanelEvents(showToast, reload) {
   document.getElementById('osint-ingest-local')?.addEventListener('click', async () => {
     try {
       const res = await api('/admin/osint/ingest-local', { method: 'POST', body: '{}' });
-      showToast(`Скопійовано ${res.copied?.length || 0} файлів, завдань: ${res.jobs?.length || 0}`);
+      const pq = res.parquet || {};
+      showToast(`Архіви: ${pq.linked || 0} баз / ${Number(pq.totalRows || 0).toLocaleString('uk-UA')} рядків. CSV: ${res.jobs?.length || 0}`);
       const first = res.jobs?.[0]?.id;
       if (first) await pollJob(first, showToast, reload);
       else reload();

@@ -186,3 +186,15 @@ test('cabinet wires the intel lab subtab and owner catalog', () => {
   assert.match(css, /\.ox-mini/);
   assert.doesNotMatch(explorer, /console\.log\(.*query/);
 });
+
+test('site image hosts DuckDB and parquet helper never takes the query on argv', () => {
+  const dockerfile = readFileSync(join(root, 'Dockerfile'), 'utf8');
+  const helper = readFileSync(join(root, 'server/scripts/osint-parquet-search.py'), 'utf8');
+  const parquet = readFileSync(join(root, 'server/services/osint-parquet.service.js'), 'utf8');
+  assert.match(dockerfile, /pip3 install[^\n]*duckdb/);
+  assert.match(dockerfile, /OSINT_DUCKDB_PYTHON=python3/);
+  assert.match(dockerfile, /osint-explorer/);
+  assert.match(helper, /json\.load\(sys\.stdin\)/);
+  assert.doesNotMatch(helper, /sys\.argv\[1\]/);
+  assert.match(parquet, /isOnPath/);
+});
