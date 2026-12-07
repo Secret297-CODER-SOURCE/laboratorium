@@ -1,6 +1,7 @@
 import db from '../db/index.js';
 import * as settingsService from '../services/settings.service.js';
 import * as telegramBot from '../services/telegram-bot.service.js';
+import * as ops from '../services/telegram-ops.service.js';
 import { ValidationError } from '../utils/errors.js';
 
 export async function getOverview(req, res) {
@@ -13,6 +14,14 @@ export async function getMonitor(req, res) {
 
 export async function updateSettings(req, res) {
   const settings = settingsService.saveTelegramSettings(req.body);
+  const ids = settings.homeworkGroupChatIds || [];
+  for (const chatId of ids) {
+    try {
+      ops.upsertHwChat({ chatId, kind: 'homework' });
+    } catch {
+      /* ignore invalid */
+    }
+  }
   telegramBot.restartTelegramClient().catch(() => {});
   res.json({ settings, message: 'Telegram налаштування збережено' });
 }
@@ -103,5 +112,127 @@ export async function sendReply(req, res) {
   const text = String(req.body.text || '').trim();
   if (!chatId || !text) throw new ValidationError('Вкажіть chat_id і текст');
   const result = await telegramBot.adminReply(chatId, text);
+  if (req.body.inbox_id) {
+    try { ops.setInboxStatus(req.body.inbox_id, 'replied'); } catch { /* ignore */ }
+  }
+  res.json(result);
+}
+
+export async function listInbox(req, res) {
+  res.json({ inbox: ops.listInbox({ status: req.query.status, limit: req.query.limit }) });
+}
+
+export async function patchInbox(req, res) {
+  const row = ops.setInboxStatus(req.params.id, String(req.body.status || 'open'));
+  res.json({ item: row });
+}
+
+export async function listHwChats(req, res) {
+  res.json({ chats: ops.listHwChats() });
+}
+
+export async function addHwChat(req, res) {
+  const chat = ops.upsertHwChat({
+    chatId: req.body.chat_id,
+    title: req.body.title,
+    kind: req.body.kind || 'homework',
+    isActive: req.body.is_active !== false,
+  });
+  const ids = [...new Set([
+    ...(settingsService.getTelegramConfig().homeworkGroupChatIds || []),
+    String(chat.chat_id),
+  ])];
+  const settings = settingsService.saveTelegramSettings({ homeworkGroupChatIds: ids, homeworkGroupChatId: ids[0] });
+  res.status(201).json({ chat, settings });
+}
+
+export async function removeHwChat(req, res) {
+  ops.removeHwChat(req.params.chatId);
+  const left = ops.listHwChats().filter((c) => c.is_active).map((c) => c.chat_id);
+  settingsService.saveTelegramSettings({
+    homeworkGroupChatIds: left,
+    homeworkGroupChatId: left[0] || '',
+  });
+  res.json({ ok: true });
+}
+
+export async function listHwEvents(req, res) {
+  res.json({ events: ops.listHwEvents({ status: req.query.status, limit: req.query.limit }) });
+}
+
+export async function reviewHwEvent(req, res) {
+  const event = ops.reviewHwEvent(req.params.id, {
+    status: req.body.status || 'reviewed',
+    note: req.body.note,
+  });
+  res.json({ event });
+}
+
+export async function listKeywords(req, res) {
+  res.json({ keywords: ops.listKeywordRules() });
+}
+
+export async function saveKeyword(req, res) {
+  const rule = ops.saveKeywordRule(req.body);
+  res.json({ rule });
+}
+
+export async function deleteKeyword(req, res) {
+  ops.deleteKeywordRule(req.params.id);
+  res.json({ ok: true });
+}
+
+export async function listFlows(req, res) {
+  res.json({ flows: ops.listFlows() });
+}
+
+export async function saveFlow(req, res) {
+  const flow = ops.saveFlow(req.body);
+  res.json({ flow });
+}
+
+export async function deleteFlow(req, res) {
+  ops.deleteFlow(req.params.id);
+  res.json({ ok: true });
+}
+
+export async function startFlow(req, res) {
+  const chatId = String(req.body.chat_id || '').trim();
+  const flowId = parseInt(req.body.flow_id, 10);
+  if (!chatId || !flowId) throw new ValidationError('Вкажіть chat_id і flow_id');
+  const result = await ops.startFlowManual(chatId, flowId, {
+    sendText: (body) => telegramBot.sendOutbound(chatId, body),
+    notifyAdmin: async (body) => {
+      const admin = settingsService.getTelegramConfig().adminChatId;
+      if (admin) await telegramBot.sendOutbound(admin, body);
+    },
+    inboundText: '',
+  });
+  res.json({ ok: true, result });
+}
+
+export async function getOpsStats(req, res) {
+  res.json({
+    stats: ops.homeworkStats(),
+    databases: ops.siteDatabases(),
+    canned: ops.listCanned(),
+  });
+}
+
+export async function sendDigest(req, res) {
+  const result = await telegramBot.sendAdminDigest();
+  res.json(result);
+}
+
+export async function sendFollowup(req, res) {
+  const result = await telegramBot.sendFollowUps();
+  res.json(result);
+}
+
+export async function broadcast(req, res) {
+  const text = String(req.body.text || '').trim();
+  const audience = req.body.audience === 'leads' ? 'leads' : 'students';
+  if (!text) throw new ValidationError('Вкажіть текст розсилки');
+  const result = await telegramBot.broadcastToAudience(audience, text);
   res.json(result);
 }

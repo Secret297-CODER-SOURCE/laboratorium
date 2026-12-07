@@ -3392,6 +3392,125 @@ body.search-open { overflow: hidden; }
 }
 .tg-monitor-strip strong { display: block; font-size: 1.25rem; color: var(--accent); }
 .tg-monitor-strip span { font-size: 0.75rem; color: var(--text-muted); }
+.tg-ops { --tg-line: color-mix(in srgb, var(--accent) 28%, var(--border)); }
+.tg-mode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px 0 14px;
+}
+.tg-mode-tab {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.tg-mode-tab.is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-subtle);
+}
+.tg-mode-pane { display: none; }
+.tg-mode-pane.is-active { display: block; }
+.tg-inbox {
+  display: grid;
+  gap: 12px;
+}
+.tg-inbox-card {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--bg-card);
+}
+.tg-inbox-card header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.tg-inbox-card--unread { border-color: var(--tg-line); }
+.tg-cat {
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.tg-cat--homework { color: var(--accent); border-color: var(--accent); }
+.tg-cat--question { color: #d4b562; border-color: #d4b562; }
+.tg-cat--lead { color: #7eb8ff; border-color: #7eb8ff; }
+.tg-cat--otp { color: #ff8a7a; border-color: #ff8a7a; }
+.tg-composer { display: grid; gap: 8px; }
+.tg-composer-actions, .tg-hw-event-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tg-canned, .tg-hw-multi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.tg-canned-chip, .tg-hw-chip {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.tg-hw-chip { display: inline-flex; align-items: center; gap: 6px; }
+.tg-flow-new, .tg-flow-steps { display: grid; gap: 10px; }
+.tg-step {
+  display: grid;
+  grid-template-columns: 2rem minmax(8rem, 10rem) 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+.tg-step-idx {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  text-align: center;
+}
+.tg-flow-list { display: grid; gap: 12px; margin-top: 18px; }
+.tg-flow-card {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--bg-card);
+}
+.tg-flow-preview {
+  margin: 8px 0 12px 1.1rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.tg-db-plane, .tg-extra-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.tg-db-plane article {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  background: var(--bg-card);
+}
+.tg-db-plane h4 { margin: 0 0 8px; font-size: 0.8rem; color: var(--text-muted); }
+.tg-db-plane strong { display: block; font-size: 1.05rem; }
+.tg-db-plane span, .tg-feature-list { font-size: 0.82rem; color: var(--text-muted); }
+.tg-feature-list { margin: 0; padding-left: 1.1rem; display: grid; gap: 6px; }
+@media (max-width: 720px) {
+  .tg-step { grid-template-columns: 1fr; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .header.is-ready .nav,

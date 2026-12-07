@@ -31,6 +31,11 @@ export async function getVmSystem(req, res) {
   res.json({ info });
 }
 
+export async function getVmConsole(req, res) {
+  const session = await labService.prepareVmConsole(req.user.id);
+  res.json({ ...session, message: session.mock ? 'Демо-консоль' : 'Консоль готова' });
+}
+
 export async function listVmFiles(req, res) {
   const data = await labService.listVmFiles(req.user.id, req.query.path);
   res.json(data);

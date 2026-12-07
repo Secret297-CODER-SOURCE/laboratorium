@@ -12,10 +12,13 @@ function envDefaults() {
     tokenSecret: config.proxmox.tokenSecret || '',
     node: config.proxmox.node || 'pve',
     templateVmid: config.proxmox.templateVmid || 9000,
-    storage: config.proxmox.storage || 'local-lvm',
+    storage: config.proxmox.storage || 'new-vg',
     bridge: config.proxmox.bridge || 'vmbr0',
     vmMemoryMb: config.proxmox.vmMemoryMb || 4096,
     vmCores: config.proxmox.vmCores || 2,
+    dataHost: config.proxmox.dataHost || '',
+    dataNfsExport: config.proxmox.dataNfsExport || '/data/osint',
+    dataPostgresDb: config.proxmox.dataPostgresDb || 'osint',
     backupAutoEnabled: false,
     backupIntervalHours: 24,
     backupRetention: 3,
@@ -46,6 +49,9 @@ export function getProxmoxConfig() {
     bridge: stored.bridge || defaults.bridge,
     vmMemoryMb: parseInt(stored.vmMemoryMb ?? defaults.vmMemoryMb, 10),
     vmCores: parseInt(stored.vmCores ?? defaults.vmCores, 10),
+    dataHost: stored.dataHost || defaults.dataHost,
+    dataNfsExport: stored.dataNfsExport || defaults.dataNfsExport,
+    dataPostgresDb: stored.dataPostgresDb || defaults.dataPostgresDb,
     backupAutoEnabled: stored.backupAutoEnabled ?? defaults.backupAutoEnabled,
     backupIntervalHours: parseInt(stored.backupIntervalHours ?? defaults.backupIntervalHours, 10) || 24,
     backupRetention: parseInt(stored.backupRetention ?? defaults.backupRetention, 10) || 3,
@@ -65,6 +71,9 @@ export function getProxmoxSettingsPublic() {
     bridge: cfg.bridge,
     vmMemoryMb: cfg.vmMemoryMb,
     vmCores: cfg.vmCores,
+    dataHost: cfg.dataHost,
+    dataNfsExport: cfg.dataNfsExport,
+    dataPostgresDb: cfg.dataPostgresDb,
     backupAutoEnabled: cfg.backupAutoEnabled,
     backupIntervalHours: cfg.backupIntervalHours,
     backupRetention: cfg.backupRetention,
@@ -113,10 +122,13 @@ export function saveProxmoxSettings(data) {
     tokenSecret: tokenSecret || '',
     node: data.node !== undefined ? (data.node?.trim() || 'pve') : merged.node,
     templateVmid: data.templateVmid !== undefined ? (parseInt(data.templateVmid, 10) || 9000) : merged.templateVmid,
-    storage: data.storage !== undefined ? (data.storage?.trim() || 'local-lvm') : merged.storage,
+    storage: data.storage !== undefined ? (data.storage?.trim() || 'new-vg') : merged.storage,
     bridge: data.bridge !== undefined ? (data.bridge?.trim() || 'vmbr0') : merged.bridge,
     vmMemoryMb: data.vmMemoryMb !== undefined ? (parseInt(data.vmMemoryMb, 10) || 4096) : merged.vmMemoryMb,
     vmCores: data.vmCores !== undefined ? (parseInt(data.vmCores, 10) || 2) : merged.vmCores,
+    dataHost: data.dataHost !== undefined ? (data.dataHost?.trim() || '') : merged.dataHost,
+    dataNfsExport: data.dataNfsExport !== undefined ? (data.dataNfsExport?.trim() || '/data/osint') : merged.dataNfsExport,
+    dataPostgresDb: data.dataPostgresDb !== undefined ? (data.dataPostgresDb?.trim() || 'osint') : merged.dataPostgresDb,
     backupAutoEnabled: data.backupAutoEnabled !== undefined ? !!data.backupAutoEnabled : merged.backupAutoEnabled,
     backupIntervalHours: data.backupIntervalHours !== undefined
       ? Math.max(1, parseInt(data.backupIntervalHours, 10) || 24)
@@ -348,6 +360,14 @@ export function getTelegramConfig() {
     adminUsername: (stored.adminUsername || '').replace(/^@/, ''),
     adminChatId: stored.adminChatId ? String(stored.adminChatId) : '',
     homeworkGroupChatId: stored.homeworkGroupChatId ? String(stored.homeworkGroupChatId) : '',
+    homeworkGroupChatIds: Array.isArray(stored.homeworkGroupChatIds)
+      ? stored.homeworkGroupChatIds.map(String).filter(Boolean)
+      : (stored.homeworkGroupChatId ? [String(stored.homeworkGroupChatId)] : []),
+    notifyInbox: stored.notifyInbox !== false,
+    quietStart: Number.isFinite(parseInt(stored.quietStart, 10)) ? parseInt(stored.quietStart, 10) : null,
+    quietEnd: Number.isFinite(parseInt(stored.quietEnd, 10)) ? parseInt(stored.quietEnd, 10) : null,
+    slaMinutes: Number.isFinite(parseInt(stored.slaMinutes, 10)) ? parseInt(stored.slaMinutes, 10) : 45,
+    digestHour: Number.isFinite(parseInt(stored.digestHour, 10)) ? parseInt(stored.digestHour, 10) : 9,
   };
 }
 
@@ -362,6 +382,12 @@ export function getTelegramSettingsPublic() {
     adminUsername: cfg.adminUsername,
     adminChatId: cfg.adminChatId,
     homeworkGroupChatId: cfg.homeworkGroupChatId,
+    homeworkGroupChatIds: cfg.homeworkGroupChatIds,
+    notifyInbox: cfg.notifyInbox,
+    quietStart: cfg.quietStart,
+    quietEnd: cfg.quietEnd,
+    slaMinutes: cfg.slaMinutes,
+    digestHour: cfg.digestHour,
     configured: !!(cfg.enabled && cfg.apiId && cfg.apiHash && cfg.session),
   };
 }
@@ -392,7 +418,30 @@ export function saveTelegramSettings(data = {}) {
     homeworkGroupChatId: data.homeworkGroupChatId !== undefined
       ? String(data.homeworkGroupChatId || '').trim()
       : merged.homeworkGroupChatId,
+    homeworkGroupChatIds: data.homeworkGroupChatIds !== undefined
+      ? [...new Set((Array.isArray(data.homeworkGroupChatIds) ? data.homeworkGroupChatIds : [])
+        .map((id) => String(id || '').trim()).filter(Boolean))]
+      : merged.homeworkGroupChatIds,
+    notifyInbox: data.notifyInbox !== undefined ? !!data.notifyInbox : merged.notifyInbox,
+    quietStart: data.quietStart !== undefined
+      ? (data.quietStart === '' || data.quietStart === null ? null : parseInt(data.quietStart, 10))
+      : merged.quietStart,
+    quietEnd: data.quietEnd !== undefined
+      ? (data.quietEnd === '' || data.quietEnd === null ? null : parseInt(data.quietEnd, 10))
+      : merged.quietEnd,
+    slaMinutes: data.slaMinutes !== undefined
+      ? (parseInt(data.slaMinutes, 10) || 45)
+      : merged.slaMinutes,
+    digestHour: data.digestHour !== undefined
+      ? (parseInt(data.digestHour, 10) || 9)
+      : merged.digestHour,
   };
+  if (payload.homeworkGroupChatId && !payload.homeworkGroupChatIds.includes(payload.homeworkGroupChatId)) {
+    payload.homeworkGroupChatIds = [payload.homeworkGroupChatId, ...payload.homeworkGroupChatIds];
+  }
+  if (!payload.homeworkGroupChatId && payload.homeworkGroupChatIds[0]) {
+    payload.homeworkGroupChatId = payload.homeworkGroupChatIds[0];
+  }
   if (payload.enabled && (!payload.apiId || !payload.apiHash)) {
     throw new ValidationError('Вкажіть Telegram API ID і API Hash з my.telegram.org');
   }

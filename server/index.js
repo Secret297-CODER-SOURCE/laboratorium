@@ -3,6 +3,7 @@ import { Server } from 'socket.io';
 import config from './config/index.js';
 import createApp from './app.js';
 import { initSocket } from './socket/index.js';
+import { attachLabConsole } from './lab-console-proxy.js';
 import { ensureCtfImageBuilt, isAgentEnabled } from './services/lab-agent.service.js';
 import { startBackupScheduler } from './services/backup-scheduler.service.js';
 import { setIo as setNotificationIo } from './services/notification.service.js';
@@ -25,6 +26,7 @@ const io = new Server(server, {
 
 initSocket(io);
 setNotificationIo(io);
+attachLabConsole(server);
 
 server.listen(config.port, config.host, () => {
   console.log('');

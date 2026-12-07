@@ -219,6 +219,24 @@ router.post('/telegram/send-lead', requireRole('owner', 'developer'), asyncHandl
 router.post('/telegram/hw-group', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.sendHomeworkGroup));
 router.post('/telegram/pay-ask', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.askPaymentReminders));
 router.post('/telegram/reply', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.sendReply));
+router.get('/telegram/inbox', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.listInbox));
+router.patch('/telegram/inbox/:id', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.patchInbox));
+router.get('/telegram/hw-chats', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.listHwChats));
+router.post('/telegram/hw-chats', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.addHwChat));
+router.delete('/telegram/hw-chats/:chatId', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.removeHwChat));
+router.get('/telegram/hw-events', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.listHwEvents));
+router.patch('/telegram/hw-events/:id', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.reviewHwEvent));
+router.get('/telegram/keywords', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.listKeywords));
+router.post('/telegram/keywords', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.saveKeyword));
+router.delete('/telegram/keywords/:id', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.deleteKeyword));
+router.get('/telegram/flows', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.listFlows));
+router.post('/telegram/flows', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.saveFlow));
+router.delete('/telegram/flows/:id', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.deleteFlow));
+router.post('/telegram/flows/start', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.startFlow));
+router.get('/telegram/ops', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.getOpsStats));
+router.post('/telegram/digest', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.sendDigest));
+router.post('/telegram/followup', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.sendFollowup));
+router.post('/telegram/broadcast', requireRole('owner', 'developer'), asyncHandler(telegramCtrl.broadcast));
 
 router.get('/osint', requireRole('owner', 'developer'), asyncHandler(osintCtrl.adminList));
 router.get('/osint/inbox/preview', requireRole('owner', 'developer'), asyncHandler(osintCtrl.adminPreview));

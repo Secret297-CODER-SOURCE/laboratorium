@@ -1,11 +1,11 @@
 # Graph Report - laboratorium  (2026-12-06)
 
 ## Corpus Check
-- 267 files · ~342,520 words
+- 268 files · ~342,816 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 3736 nodes · 9116 edges · 202 communities (181 shown, 21 thin omitted)
+- 3743 nodes · 9123 edges · 199 communities (177 shown, 22 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 304 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
@@ -20,15 +20,15 @@
 - admin.controller.js
 - dashboard.js
 - api.controller.js
-- db/index.js
+- user.service.js
 - room.js
 - webpush.service.js
 - lab-workbench.js
 - content.service.js
 - registerEventHandlers
 - cmp
-- publicUrl.js
-- markText
+- getLabPublicConfig
+- getLine
 - ctf-demo.controller.js
 - code-workspace.service.js
 - proxmox.service.js
@@ -36,7 +36,7 @@
 - setup.js
 - circuits.service.js
 - quiz.service.js
-- getLine
+- Pos
 - crm.service.js
 - groups-chat.js
 - clike.js
@@ -45,24 +45,24 @@
 - lab.service.js
 - content-builder.js
 - theme-engine.js
-- app.js
+- createApp
 - defineOptions
 - public/auth.js
 - support.service.js
 - laboratorium. — деплой на сервер (Docker)
 - lab-tools.js
 - telegram-bot.service.js
-- middleware/auth.js
+- app.js
 - osint-maltego.js
 - marketing.service.js
 - task.service.js
 - auth.controller.js
 - storage.service.js
-- addEditorMethods
+- coordsCharInner
 - ice.service.js
 - conferences.js
-- lab.controller.js
-- group.service.js
+- ctf.service.js
+- chat.service.js
 - notifications.js
 - payment.service.js
 - config/index.js
@@ -70,7 +70,7 @@
 - seed.js
 - admin.service.js
 - osint-explorer.service.js
-- telegram.service.js
+- manual.service.js
 - admin-traffic-panel.js
 - recordings.js
 - SEO-аналіз laboratorium. (школа IT / кібербезпеки)
@@ -81,7 +81,7 @@
 - i18n.js
 - programs-section.js
 - schedule.service.js
-- git-oauth.service.js
+- config
 - osint-explorer.js
 - admin-crm-panel.js
 - admin-owner-panel.js
@@ -91,7 +91,7 @@
 - python.js
 - settings.service.js
 - osint-parquet.service.js
-- .focus
+- addEditorMethods
 - script.js
 - css.js
 - lab-agent.service.js
@@ -100,16 +100,16 @@
 - admin-labs-panel.js
 - renderDialog
 - closebrackets.js
-- homework-reminder.service.js
-- code.controller.js
-- ctf.service.js
+- db/index.js
+- program.service.js
+- referral.service.js
 - Проблеми (від критичних до косметичних)
 - admin-groups-panel.js
 - manual.js
 - unified-calendar.js
-- conference.service.js
-- calendar.controller.js
-- attendance.service.js
+- group.service.js
+- calendar.service.js
+- NotFoundError
 - admin-billing-panel.js
 - admin-stats-panel.js
 - lab-tools-catalog.js
@@ -120,8 +120,8 @@
 - admin-schedule-panel.js
 - manuals.js
 - student-profile.js
-- conference.controller.js
-- chat.controller.js
+- conference.service.js
+- challenge-stage.service.js
 - ctf-lab/package.json
 - ctf-lab/server.js
 - admin-access-panel.js
@@ -141,7 +141,7 @@
 - admin-storage-panel.js
 - content-view.js
 - site-header.js
-- challenge-stage.service.js
+- challenge.service.js
 - docker-entrypoint.sh
 - public/roles.js
 - elite-service.js
@@ -158,26 +158,24 @@
 - sandbox.service.js
 - i18n-en.js
 - restart.sh
-- helmet
+- access-policy.service.js
 - timezone.js
 - upload.js
 - tunnel.service.js
 - ingest-osint-dumps.js
 - admin-planner-panel.js
-- article.service.js
-- seed-course-content.js
+- jsonwebtoken
+- express
 - osint-parquet-search.py
 - admin-telegram-panel.js
-- initSocket
+- undici
 - getContextBefore
-- better-sqlite3
-- listStudentLessons
-- server/index.js
+- sync-osint-explorer.sh
 - bcryptjs
 - telegram-account.test.js
 - PaymentRequiredError
-- multer
 - user-bot.js
+- errors.js
 - header-strip.test.js
 - admin-osint-panel.js
 - socket.io
@@ -214,9 +212,9 @@
 - 3-file cycle: `server/db/index.js -> server/services/ctf.service.js -> server/services/lab-agent.service.js -> server/db/index.js`
 - 3-file cycle: `server/db/index.js -> server/services/ctf.service.js -> server/services/settings.service.js -> server/db/index.js`
 - 3-file cycle: `server/services/ctf-demo.service.js -> server/services/lab-agent.service.js -> server/utils/publicUrl.js -> server/services/ctf-demo.service.js`
-- 4-file cycle: `server/db/index.js -> server/services/ctf.service.js -> server/services/challenge.service.js -> server/services/challenge-stage.service.js -> server/db/index.js`
 - 4-file cycle: `server/db/index.js -> server/services/ctf.service.js -> server/services/challenge-stage.service.js -> server/services/bounty.service.js -> server/db/index.js`
 - 4-file cycle: `server/db/index.js -> server/services/ctf.service.js -> server/services/challenge-stage.service.js -> server/services/ctf-activity.service.js -> server/db/index.js`
+- 4-file cycle: `server/db/index.js -> server/services/ctf.service.js -> server/services/challenge.service.js -> server/services/challenge-stage.service.js -> server/db/index.js`
 - 4-file cycle: `server/db/index.js -> server/services/ctf.service.js -> server/services/challenge.service.js -> server/services/ctf-activity.service.js -> server/db/index.js`
 - 4-file cycle: `server/db/index.js -> server/services/ctf.service.js -> server/services/lab-agent.service.js -> server/services/settings.service.js -> server/db/index.js`
 - 4-file cycle: `server/db/index.js -> server/services/ctf.service.js -> server/utils/publicUrl.js -> server/services/ctf-demo.service.js -> server/db/index.js`
@@ -230,11 +228,11 @@
 - 5-file cycle: `server/db/index.js -> server/services/ctf.service.js -> server/utils/publicUrl.js -> server/services/ctf-demo.service.js -> server/services/lab-agent.service.js -> server/db/index.js`
 - 5-file cycle: `server/db/index.js -> server/services/ctf.service.js -> server/utils/publicUrl.js -> server/services/tunnel-url.service.js -> server/services/settings.service.js -> server/db/index.js`
 
-## Communities (202 total, 21 thin omitted)
+## Communities (199 total, 22 thin omitted)
 
 ### Community 0 - "codemirror.js"
 Cohesion: 0.04
-Nodes (86): buildCollapsedSpan(), buildLineContent(), buildLineElement(), buildToken(), buildTokenBadBidi(), classTest(), clearEmptySpans(), collapsedSpanAround() (+78 more)
+Nodes (83): alignHorizontally(), buildCollapsedSpan(), buildLineContent(), buildLineElement(), buildToken(), buildTokenBadBidi(), classTest(), cleanUpLine() (+75 more)
 
 ### Community 1 - "javascript.js"
 Cohesion: 0.09
@@ -242,7 +240,7 @@ Nodes (92): afterExport(), afterImport(), afterprop(), afterType(), arrayLiteral
 
 ### Community 2 - "admin.controller.js"
 Cohesion: 0.04
-Nodes (44): addGroupMembers(), addPersonNote(), adminDeleteVm(), adminLinkVm(), adminResetVm(), adminStartVm(), adminStopVm(), adminTransferVm() (+36 more)
+Nodes (31): addGroupMembers(), addPersonNote(), adminDeleteVm(), adminLinkVm(), adminResetVm(), adminStartVm(), adminStopVm(), adminTransferVm() (+23 more)
 
 ### Community 3 - "dashboard.js"
 Cohesion: 0.06
@@ -250,11 +248,11 @@ Nodes (77): addPortFlow(), ALL_TABS, APPLICATION_STATUS_LABELS, applyCtfFilters(
 
 ### Community 4 - "api.controller.js"
 Cohesion: 0.06
-Nodes (52): createManual(), deleteManual(), listManuals(), returnManualToDraft(), updateManual(), createManual(), createManualComment(), deleteManual() (+44 more)
+Nodes (45): listArticles(), createArticle(), createManual(), createManualComment(), deleteManual(), deleteManualComment(), enroll(), escapeXml() (+37 more)
 
-### Community 5 - "db/index.js"
-Cohesion: 0.06
-Nodes (56): config, updateApplication(), updateReferralSettings(), getMyReferralSummary(), submitApplication(), db, dbDir, SCHEMA (+48 more)
+### Community 5 - "user.service.js"
+Cohesion: 0.16
+Nodes (27): createUser(), updateApplication(), completeChallenge(), submitApplication(), submitQuiz(), updateProfile(), me(), submitFlag() (+19 more)
 
 ### Community 6 - "room.js"
 Cohesion: 0.06
@@ -269,32 +267,32 @@ Cohesion: 0.06
 Nodes (61): addFinding(), analyzeEmailHeaders(), analyzeHeaders(), ATTACK_SIGNATURES, b64urlDecode(), b64urlFromBytes(), base64ToText(), binaryDecode() (+53 more)
 
 ### Community 9 - "content.service.js"
-Cohesion: 0.08
-Nodes (45): createProgram(), deleteProgram(), listPrograms(), updateProgram(), getContentView(), getManualBySlug(), getPrograms(), updateEnrollmentProgress() (+37 more)
+Cohesion: 0.10
+Nodes (34): getContentView(), getManualBySlug(), getContentEditor(), getContentStatus(), parseTarget(), saveContent(), buildSections(), buildTrackCourse() (+26 more)
 
 ### Community 10 - "registerEventHandlers"
-Cohesion: 0.07
-Nodes (41): addModifierNames(), clearDragCursor(), clickInGutter(), clickRepeat(), contextMenuInGutter(), delayBlurEvent(), dispatchKey(), dispatchKeyInner() (+33 more)
+Cohesion: 0.05
+Nodes (58): activeElt(), addClass(), addModifierNames(), clearDragCursor(), clickInGutter(), CodeMirror(), contextMenuInGutter(), copyableRanges() (+50 more)
 
 ### Community 11 - "cmp"
 Cohesion: 0.10
-Nodes (32): applyTextInput(), bidiSimplify(), cmp(), contains(), deleteNearSelection(), drawSelectionRange(), ensureCursorVisible(), extendRange() (+24 more)
+Nodes (33): applyTextInput(), bidiSimplify(), clickRepeat(), cmp(), contains(), deleteNearSelection(), drawSelectionRange(), ensureCursorVisible() (+25 more)
 
-### Community 12 - "publicUrl.js"
-Cohesion: 0.34
-Nodes (12): appBaseUrl(), attachSecureAccess(), buildTunnelUrl(), ipToPublicHost(), isIpv4(), attachNetworkExtras(), buildServiceUrl(), buildVmAccess() (+4 more)
+### Community 12 - "getLabPublicConfig"
+Cohesion: 0.25
+Nodes (20): listCtfForUser(), startChallenge(), deployDocker(), restoreDockerBackup(), stopDocker(), getLabPublicConfig(), appBaseUrl(), attachSecureAccess() (+12 more)
 
-### Community 13 - "markText"
-Cohesion: 0.09
-Nodes (44): addLineWidget(), addToScrollTop(), adjustScrollWhenAboveVisible(), adjustView(), buildViewArray(), changeLine(), collapsedSpanAtEnd(), collapsedSpanAtSide() (+36 more)
+### Community 13 - "getLine"
+Cohesion: 0.06
+Nodes (59): addLineWidget(), addToScrollTop(), adjustScrollWhenAboveVisible(), changeLine(), clipLine(), collapsedSpanAround(), collapsedSpanAtEnd(), collapsedSpanAtSide() (+51 more)
 
 ### Community 14 - "ctf-demo.controller.js"
 Cohesion: 0.10
 Nodes (44): BLOCK_PALETTE, esc(), GRADIENTS, renderBlock(), renderCardIcon(), renderPage(), renderSectionIcon(), textToHtml() (+36 more)
 
 ### Community 15 - "code-workspace.service.js"
-Cohesion: 0.09
-Nodes (56): assertCanUse(), assertRunRateLimit(), canUseSandbox(), clearWorkspaceFiles(), create(), createGitCommit(), DEFAULT_FILES, ensureGitRepository() (+48 more)
+Cohesion: 0.05
+Nodes (58): getSandboxInfo(), assertCanUse(), assertRunRateLimit(), canUseSandbox(), clearWorkspaceFiles(), create(), createGitCommit(), DEFAULT_FILES (+50 more)
 
 ### Community 16 - "proxmox.service.js"
 Cohesion: 0.28
@@ -313,12 +311,12 @@ Cohesion: 0.13
 Nodes (15): assertCanUse(), canUseCircuits(), create(), createFromTemplate(), diagnose(), getInfo(), getOne(), getOwned() (+7 more)
 
 ### Community 20 - "quiz.service.js"
-Cohesion: 0.18
-Nodes (15): getQuiz(), listQuizzes(), submitQuiz(), listQuizzes(), getStudentGroupIds(), canAccessQuiz(), deleteQuiz(), getForStudent() (+7 more)
+Cohesion: 0.16
+Nodes (15): getQuiz(), listQuizzes(), listQuizzes(), getStudentGroupIds(), canAccessQuiz(), deleteQuiz(), getForStudent(), listForStudent() (+7 more)
 
-### Community 21 - "getLine"
-Cohesion: 0.05
-Nodes (64): addChangeToHistory(), addSelectionToHistory(), adjustForChange(), attachLocalSpans(), badPos(), changeEnd(), cleanUpLine(), clearSelectionEvents() (+56 more)
+### Community 21 - "Pos"
+Cohesion: 0.07
+Nodes (48): addChangeToHistory(), addSelectionToHistory(), adjustForChange(), attachLocalSpans(), badPos(), changeEnd(), clearSelectionEvents(), clipPos() (+40 more)
 
 ### Community 22 - "crm.service.js"
 Cohesion: 0.11
@@ -341,8 +339,8 @@ Cohesion: 0.11
 Nodes (34): ADMIN_ROLES, adminNavBadges, bindEvents(), bindTabHandlers(), ctfAdminData, isAttendanceTab(), isErrorsTab(), isScheduleTab() (+26 more)
 
 ### Community 27 - "lab.service.js"
-Cohesion: 0.12
-Nodes (27): runAutoBackupCycle(), addExposedPort(), adminListLabs(), createDockerBackup(), createVmBackup(), deleteDockerBackup(), deleteVmBackup(), getLabOverview() (+19 more)
+Cohesion: 0.09
+Nodes (35): addVmPort(), getVmSystem(), listVmPorts(), removeVmPort(), runAutoBackupCycle(), startBackupScheduler(), schedule(), addExposedPort() (+27 more)
 
 ### Community 28 - "content-builder.js"
 Cohesion: 0.13
@@ -352,13 +350,13 @@ Nodes (29): addBlock(), bindCanvasDelegation(), bindPropEvents(), defaultBlock()
 Cohesion: 0.15
 Nodes (25): EDGES, ensureCanvas(), ensureFaviconLink(), FACES, initFavicon(), parseRgb(), renderFavicon(), rgba() (+17 more)
 
-### Community 30 - "app.js"
-Cohesion: 0.10
-Nodes (26): createApp(), __dirname, escapeHtml(), injectAssetVersion(), publicDir, renderCourseBlock(), renderCourseContent(), sendCoursePage() (+18 more)
+### Community 30 - "createApp"
+Cohesion: 0.17
+Nodes (13): createApp(), escapeHtml(), injectAssetVersion(), renderCourseBlock(), renderCourseContent(), sendCoursePage(), sendHtmlPage(), setStaticCacheHeaders() (+5 more)
 
 ### Community 31 - "defineOptions"
-Cohesion: 0.08
-Nodes (44): alignHorizontally(), attachDoc(), calculateScrollPos(), clearCaches(), clearLineMeasurementCache(), clearLineMeasurementCacheFor(), compensateForHScroll(), configureMouse() (+36 more)
+Cohesion: 0.07
+Nodes (47): adjustView(), attachDoc(), buildViewArray(), calculateScrollPos(), clearCaches(), configureMouse(), countDirtyView(), defaultSpecialCharPlaceholder() (+39 more)
 
 ### Community 32 - "public/auth.js"
 Cohesion: 0.16
@@ -366,7 +364,7 @@ Nodes (23): api(), clearSession(), getHomeForRole(), getSiteHome(), getToken(), 
 
 ### Community 33 - "support.service.js"
 Cohesion: 0.10
-Nodes (30): createSupportTemplate(), deleteSupportTemplate(), getSupportInboxSummary(), getSupportThread(), listSupportTemplates(), listSupportThreads(), replyToSupportThread(), updateSupportThreadStatus() (+22 more)
+Nodes (29): createSupportTemplate(), deleteSupportTemplate(), getSupportInboxSummary(), getSupportThread(), listSupportTemplates(), listSupportThreads(), replyToSupportThread(), updateSupportThreadStatus() (+21 more)
 
 ### Community 34 - "laboratorium. — деплой на сервер (Docker)"
 Cohesion: 0.06
@@ -377,36 +375,36 @@ Cohesion: 0.18
 Nodes (28): activeProject(), applyCodecLive(), chainOptionsHtml(), chainTextFor(), codecChip(), DIFF, downloadProject(), esc() (+20 more)
 
 ### Community 36 - "telegram-bot.service.js"
-Cohesion: 0.17
-Nodes (30): adminReply(), cfg(), commandName(), formatMonitorText(), getTemplate(), handleAdminCommand(), handleCallback(), handlePayAsk() (+22 more)
+Cohesion: 0.08
+Nodes (54): getStudentSchedule(), listStudentSchedule(), listStudentLessons(), adminReply(), cfg(), commandName(), countSafe(), formatMonitorText() (+46 more)
 
-### Community 37 - "middleware/auth.js"
-Cohesion: 0.24
-Nodes (12): authRequired(), loadAccessFlags(), requireUnrestricted(), BYPASS_ROLES, requirePlatformAccess(), requireAnyTab(), requireTab(), authLimiter (+4 more)
+### Community 37 - "app.js"
+Cohesion: 0.13
+Nodes (25): __dirname, publicDir, authRequired(), loadAccessFlags(), optionalAuth(), requireUnrestricted(), BYPASS_ROLES, requirePlatformAccess() (+17 more)
 
 ### Community 38 - "osint-maltego.js"
 Cohesion: 0.11
 Nodes (33): addHitToGraph(), addManualEntity(), applicableTransforms(), applyLocalTransform(), applyNamedLayout(), cloneGraph(), demoGraph(), detectEntityType() (+25 more)
 
 ### Community 39 - "marketing.service.js"
-Cohesion: 0.11
-Nodes (30): createMarketingCampaign(), getAccessLog(), getMarketingOverview(), updateMarketingCampaign(), recordAnalyticsEvent(), ACCESS_RETENTION_DAYS, ACCESS_SORT, accessFilter() (+22 more)
+Cohesion: 0.13
+Nodes (26): createMarketingCampaign(), getAccessLog(), updateMarketingCampaign(), recordAnalyticsEvent(), ACCESS_RETENTION_DAYS, ACCESS_SORT, accessFilter(), analyticsDimension() (+18 more)
 
 ### Community 40 - "task.service.js"
-Cohesion: 0.12
-Nodes (31): getDashboard(), getStudentPublicProfile(), listTasks(), getStudentMemberRoles(), getBountyLog(), getUserRank(), getAllForUser(), listStudentGroupContent() (+23 more)
+Cohesion: 0.18
+Nodes (23): getStudentPublicProfile(), listTasks(), getAllForUser(), listCompletedCtf(), listDirectionSkills(), listSharedCompletedTasks(), approveTask(), assertStudentAssignment() (+15 more)
 
 ### Community 41 - "auth.controller.js"
-Cohesion: 0.13
-Nodes (20): createUser(), updateProfile(), completeGoogleCallback(), cookieValue(), createHashSha256(), fetchGoogleKeys(), forgotPassword(), googleFlows (+12 more)
+Cohesion: 0.14
+Nodes (16): completeGoogleCallback(), cookieValue(), createHashSha256(), fetchGoogleKeys(), forgotPassword(), googleFlows, googleGrants, login() (+8 more)
 
 ### Community 42 - "storage.service.js"
 Cohesion: 0.06
-Nodes (48): chain(), addNote(), getById(), getNotes(), progress(), stream(), upload(), createStorageServer() (+40 more)
+Nodes (49): chain(), addNote(), getById(), getNotes(), progress(), stream(), upload(), createStorageServer() (+41 more)
 
-### Community 43 - "addEditorMethods"
-Cohesion: 0.07
-Nodes (56): addEditorMethods(), addMarkedSpan(), attachMarkedSpans(), boxIsAfter(), charCoords(), charWidth(), clipLine(), cmpCoords() (+48 more)
+### Community 43 - "coordsCharInner"
+Cohesion: 0.09
+Nodes (37): addMarkedSpan(), attachMarkedSpans(), boxIsAfter(), cmpCoords(), coordsBidiPart(), coordsBidiPartWrapped(), coordsCharInner(), cursorCoords() (+29 more)
 
 ### Community 44 - "ice.service.js"
 Cohesion: 0.39
@@ -416,29 +414,29 @@ Nodes (7): buildPrivateIceServers(), getIceServersForUser(), isPrivateTurnReacha
 Cohesion: 0.12
 Nodes (19): allConferences, closeCreateModal(), confCardHTML(), confTabs, DAYS_SHORT, loadConferences(), modal, MONTHS (+11 more)
 
-### Community 46 - "lab.controller.js"
-Cohesion: 0.11
-Nodes (10): addVmPort(), getCtfActivity(), getLabOverview(), getVmSystem(), listCtf(), listVmPorts(), removeVmPort(), resetVm() (+2 more)
-
-### Community 47 - "group.service.js"
+### Community 46 - "ctf.service.js"
 Cohesion: 0.09
-Nodes (48): getAccessPolicy(), resetAccessPolicy(), saveAccessPolicy(), updateGroupMemberRole(), assertEnum(), deepMerge(), DEFAULT_POLICY, ENUMS (+40 more)
+Nodes (13): getLabOverview(), listCtf(), resetVm(), startCtf(), stopCtf(), MULTISTAGE_EXAMPLES, CTF_IMAGE(), ensureChallengeStages() (+5 more)
+
+### Community 47 - "chat.service.js"
+Cohesion: 0.12
+Nodes (24): createDm(), getGroupChannel(), getMessages(), uploadMedia(), assertChannelAccess(), canStartDm(), chatUploadUrl(), ensureGroupChannel() (+16 more)
 
 ### Community 48 - "notifications.js"
 Cohesion: 0.24
 Nodes (18): connectSocket(), esc(), fmtTime(), initNotificationBell(), loadAudienceOptions(), loadInitial(), loadMore(), notifications (+10 more)
 
 ### Community 49 - "payment.service.js"
-Cohesion: 0.11
-Nodes (30): deleteBillingPayment(), getBillingOverview(), updateBillingUser(), getBillingStatus(), listMyApplications(), getPersonProfile(), listForUser(), runCheck() (+22 more)
+Cohesion: 0.14
+Nodes (25): deleteBillingPayment(), getBillingOverview(), updateBillingUser(), getBillingStatus(), listMyApplications(), getPersonProfile(), listForUser(), addDays() (+17 more)
 
 ### Community 50 - "config/index.js"
-Cohesion: 0.09
-Nodes (10): databasePath, __dirname, INSECURE_JWT_SECRETS, jwtSecret, osintDir, repoRoot, root, optionalAuth() (+2 more)
+Cohesion: 0.07
+Nodes (30): databasePath, __dirname, homeDuckdb, INSECURE_JWT_SECRETS, jwtSecret, osintDir, osintExplorerDir, repoRoot (+22 more)
 
 ### Community 51 - "tab-access.service.js"
 Cohesion: 0.11
-Nodes (30): createDirection(), deleteDirection(), listDirections(), updateDirection(), getDirections(), getPublicProgramPage(), getTabAccess(), create() (+22 more)
+Nodes (32): createDirection(), deleteDirection(), listDirections(), updateDirection(), getDirections(), getTabAccess(), requireAnyTab(), create() (+24 more)
 
 ### Community 52 - "seed.js"
 Cohesion: 0.21
@@ -450,11 +448,11 @@ Nodes (27): freezeUser(), getOverview(), listApplications(), restrictUser(), get
 
 ### Community 54 - "osint-explorer.service.js"
 Cohesion: 0.10
-Nodes (36): catalogForStudent(), collectLocalSources(), createInvestigation(), deleteDataset(), enqueue(), enqueueImport(), enqueueInboxFile(), enqueueUpload() (+28 more)
+Nodes (35): catalogForStudent(), collectLocalSources(), createInvestigation(), deleteDataset(), enqueue(), enqueueImport(), enqueueInboxFile(), enqueueUpload() (+27 more)
 
-### Community 55 - "telegram.service.js"
-Cohesion: 0.20
-Nodes (17): attachHandlers(), confirmLogin(), disconnectClient(), ensureClient(), finishLogin(), getTelegramConfig(), listAccountDialogs(), logoutAccount() (+9 more)
+### Community 55 - "manual.service.js"
+Cohesion: 0.15
+Nodes (26): createManual(), deleteManual(), listManuals(), returnManualToDraft(), updateManual(), addComment(), assertCanManage(), assertManualCommentAccess() (+18 more)
 
 ### Community 56 - "admin-traffic-panel.js"
 Cohesion: 0.28
@@ -478,11 +476,11 @@ Nodes (14): 10. Low — Login timing side-channel (email enumeration), 1. Critic
 
 ### Community 61 - "dependencies"
 Cohesion: 0.13
-Nodes (15): cors, dotenv, jsonwebtoken, nodemailer, dependencies, cors, dotenv, express (+7 more)
+Nodes (15): better-sqlite3, cors, dotenv, helmet, multer, nodemailer, dependencies, better-sqlite3 (+7 more)
 
 ### Community 62 - "scripts"
-Cohesion: 0.13
-Nodes (15): scripts, ctf:build, ctf:deploy, deploy, dev, docker:build, docker:down, docker:prod:build (+7 more)
+Cohesion: 0.12
+Nodes (16): scripts, ctf:build, ctf:deploy, deploy, dev, docker:build, docker:down, docker:prod:build (+8 more)
 
 ### Community 63 - "i18n.js"
 Cohesion: 0.18
@@ -496,9 +494,9 @@ Nodes (14): bindDossierToggles(), DIR_ACCENTS, DIR_ICONS, dirAccent(), direction
 Cohesion: 0.14
 Nodes (21): listTasks(), createLesson(), deleteLesson(), getStats(), notifyGroupAboutLesson(), reportAbsence(), updateLesson(), acknowledgeAbsence() (+13 more)
 
-### Community 66 - "git-oauth.service.js"
-Cohesion: 0.18
-Nodes (14): completeOAuth(), exchangeGithub(), exchangeGitlab(), flows, getAccessToken(), getAccount(), providerConfig(), prune() (+6 more)
+### Community 66 - "config"
+Cohesion: 0.11
+Nodes (17): config, router, tunnelLimiter, completeOAuth(), exchangeGithub(), exchangeGitlab(), flows, getAccessToken() (+9 more)
 
 ### Community 67 - "osint-explorer.js"
 Cohesion: 0.13
@@ -530,15 +528,15 @@ Nodes (11): dedent(), formatStringFactory(), tokenNestedExpr(), tokenString(), p
 
 ### Community 74 - "settings.service.js"
 Cohesion: 0.12
-Nodes (27): getLabPublicSettings(), getProxmoxSettings(), getSmtpSettings(), provisionMissingLabs(), updateLabPublicSettings(), updateProxmoxSettings(), updateSettings(), provisionMissingStudents() (+19 more)
+Nodes (27): getLabPublicSettings(), getProxmoxSettings(), getSmtpSettings(), updateLabPublicSettings(), updateProxmoxSettings(), updateSmtpSettings(), updateSettings(), resetTransporter() (+19 more)
 
 ### Community 75 - "osint-parquet.service.js"
-Cohesion: 0.24
-Nodes (11): classifyColumn(), getParquetRecord(), HELPER, homeExplorer, parquetPaths(), pythonBin(), runHelper(), runtime (+3 more)
+Cohesion: 0.22
+Nodes (13): classifyColumn(), configureParquet(), getParquetRecord(), HELPER, homeExplorer, isOnPath(), parquetPaths(), pythonBin() (+5 more)
 
-### Community 76 - ".focus"
-Cohesion: 0.09
-Nodes (25): activeElt(), addClass(), CodeMirror(), copyableRanges(), copyObj(), disableBrowserMagic(), docMethodOp(), endOperation() (+17 more)
+### Community 76 - "addEditorMethods"
+Cohesion: 0.13
+Nodes (27): addEditorMethods(), charCoords(), charWidth(), coordsChar(), doc(), docMethodOp(), endOperation(), estimateCoords() (+19 more)
 
 ### Community 77 - "script.js"
 Cohesion: 0.19
@@ -549,8 +547,8 @@ Cohesion: 0.23
 Nodes (6): pass(), popAndPass(), ret(), tokenBase(), tokenParenthesized(), tokenString()
 
 ### Community 79 - "lab-agent.service.js"
-Cohesion: 0.17
-Nodes (26): buildDemoLabUrl(), listCtfForUser(), startChallenge(), agentRequest(), allocatePorts(), backupContainer(), collectUsedPorts(), deleteBackupImage() (+18 more)
+Cohesion: 0.22
+Nodes (19): buildDemoLabUrl(), agentRequest(), allocatePorts(), backupContainer(), collectUsedPorts(), deleteBackupImage(), deployContainer(), ensureCtfImageBuilt() (+11 more)
 
 ### Community 80 - "admin-attendance-panel.js"
 Cohesion: 0.29
@@ -572,13 +570,17 @@ Nodes (11): esc(), renderDialog(), finish(), onKey(), showAlert(), showConfirm()
 Cohesion: 0.38
 Nodes (11): charsAround(), contractSelection(), ensureBound(), getConfig(), getOption(), handleBackspace(), handleChar(), handleEnter() (+3 more)
 
-### Community 85 - "homework-reminder.service.js"
-Cohesion: 0.29
-Nodes (7): getSettings(), logReminder(), pendingAssignments(), recentlyReminded(), runCheck(), saveSettings(), startHomeworkReminderScheduler()
+### Community 85 - "db/index.js"
+Cohesion: 0.06
+Nodes (30): getCtfActivity(), db, dbDir, SCHEMA, app, io, server, runCheck() (+22 more)
 
-### Community 87 - "ctf.service.js"
-Cohesion: 0.21
-Nodes (9): stopCtf(), MULTISTAGE_EXAMPLES, CTF_IMAGE(), ensureChallengeStages(), ensureCtfMetadata(), ensureExampleChallenges(), EXTRA_PORT_SPECS, LEGACY_IMAGES (+1 more)
+### Community 86 - "program.service.js"
+Cohesion: 0.14
+Nodes (22): createProgram(), deleteProgram(), listPrograms(), updateProgram(), getPrograms(), getPublicProgramPage(), updateEnrollmentProgress(), create() (+14 more)
+
+### Community 87 - "referral.service.js"
+Cohesion: 0.16
+Nodes (19): getMarketingOverview(), updateReferralSettings(), getMyReferralSummary(), getOwnerOverview(), assignReferrerToUser(), awardForApprovedApplication(), consumeCredits(), ensureProgramCode() (+11 more)
 
 ### Community 89 - "Проблеми (від критичних до косметичних)"
 Cohesion: 0.18
@@ -596,17 +598,17 @@ Nodes (14): esc(), externalUrl, load(), loadComments(), loadExternal(), loadLoca
 Cohesion: 0.44
 Nodes (10): dayKey(), escapeHtml(), mountUnifiedCalendar(), load(), render(), renderEvents(), sourceLabel(), parseIso() (+2 more)
 
-### Community 93 - "conference.service.js"
-Cohesion: 0.26
-Nodes (11): upcoming(), cancel(), conferenceVisibilitySql(), create(), end(), generateRoomCode(), getById(), getUpcoming() (+3 more)
-
-### Community 94 - "calendar.controller.js"
+### Community 93 - "group.service.js"
 Cohesion: 0.24
-Nodes (12): conferenceEvent(), deleteEvent(), lessonEvent(), listAdminEvents(), listStudentEvents(), requestedMonth(), syncCtfEvents(), deleteManualEvent() (+4 more)
+Nodes (18): updateGroupMemberRole(), addGroupMembers(), assertTeacherAccess(), createGroup(), deleteGroup(), getGroupById(), getUserGroups(), listAvailableStudents() (+10 more)
 
-### Community 95 - "attendance.service.js"
-Cohesion: 0.26
-Nodes (8): getGroupOverview(), assertConferenceManage(), computeUserAttendance(), getConferenceAttendance(), getGroupAttendanceOverview(), logEvent(), parseSqliteDate(), secondsBetween()
+### Community 94 - "calendar.service.js"
+Cohesion: 0.16
+Nodes (22): conferenceEvent(), createEvent(), deleteEvent(), lessonEvent(), listAdminEvents(), listStudentEvents(), requestedMonth(), syncCtfEvents() (+14 more)
+
+### Community 95 - "NotFoundError"
+Cohesion: 0.24
+Nodes (7): getGroupOverview(), assertConferenceManage(), computeUserAttendance(), getConferenceAttendance(), getGroupAttendanceOverview(), NotFoundError, parseSqliteDate()
 
 ### Community 96 - "admin-billing-panel.js"
 Cohesion: 0.29
@@ -648,13 +650,13 @@ Nodes (13): allManuals, createManual(), esc(), load(), renderCatalog(), renderFi
 Cohesion: 0.67
 Nodes (5): bindProfileActions(), escapeHtml(), loadProfile(), renderActions(), renderProfile()
 
-### Community 106 - "conference.controller.js"
-Cohesion: 0.15
-Nodes (9): getByCode(), getById(), getMessages(), schedule(), assertCanAccessConference(), canAccessConference(), getByRoomCode(), getParticipants() (+1 more)
+### Community 106 - "conference.service.js"
+Cohesion: 0.09
+Nodes (29): getByCode(), getById(), getMessages(), schedule(), upcoming(), logEvent(), assertCanAccessConference(), canAccessConference() (+21 more)
 
-### Community 107 - "chat.controller.js"
-Cohesion: 0.20
-Nodes (5): createDm(), getGroupChannel(), getMessages(), uploadMedia(), chatUploadUrl()
+### Community 107 - "challenge-stage.service.js"
+Cohesion: 0.29
+Nodes (10): assertStageUnlockedForUser(), assertUnlocked(), getAttachmentsRaw(), getChallenge(), getStagesAdmin(), getStagesRaw(), getUserStageView(), replaceStages() (+2 more)
 
 ### Community 108 - "ctf-lab/package.json"
 Cohesion: 0.25
@@ -732,9 +734,9 @@ Nodes (3): params, targetId, targetType
 Cohesion: 0.31
 Nodes (10): bindHeaderMotion(), bindSiteSearch(), ensureSearchOverlay(), initSiteHeader(), MAIN_LINKS, renderMainNavLinks(), renderSearchBlock(), renderSiteHeader() (+2 more)
 
-### Community 128 - "challenge-stage.service.js"
-Cohesion: 0.10
-Nodes (27): deleteChallenge(), getChallengeStages(), listChallenges(), updateChallenge(), assertCanManage(), assertOwnership(), complete(), deleteAdmin() (+19 more)
+### Community 128 - "challenge.service.js"
+Cohesion: 0.18
+Nodes (15): deleteChallenge(), getChallengeStages(), listChallenges(), updateChallenge(), assertCanManage(), assertOwnership(), complete(), deleteAdmin() (+7 more)
 
 ### Community 129 - "docker-entrypoint.sh"
 Cohesion: 0.50
@@ -750,7 +752,7 @@ Nodes (24): buildFileTree(), commandCatalog(), commentPrefix(), completions(), c
 
 ### Community 141 - "external-manual.service.js"
 Cohesion: 0.07
-Nodes (51): getExternalManual(), searchSite(), cache, cleanText(), clearDigitalOceanCache(), decodeEntities(), fetchJson(), fetchText() (+43 more)
+Nodes (52): getExternalManual(), searchManuals(), searchSite(), cache, cleanText(), clearDigitalOceanCache(), decodeEntities(), fetchJson() (+44 more)
 
 ### Community 142 - "osint-importer.service.js"
 Cohesion: 0.15
@@ -758,15 +760,19 @@ Nodes (21): CHUNK_SIZE, DELIMITERS, delimiterScore(), detectDelimiter(), detectE
 
 ### Community 144 - "sandbox.service.js"
 Cohesion: 0.21
-Nodes (21): allocatePort(), buildSandboxRunArgs(), detectSelfContainerId(), dockerCopySource(), execDockerWithStdin(), execFileAsync, isSandboxEnabled(), LANGUAGES (+13 more)
+Nodes (20): allocatePort(), buildSandboxRunArgs(), detectSelfContainerId(), dockerCopySource(), execDockerWithStdin(), execFileAsync, isSandboxEnabled(), LANGUAGES (+12 more)
+
+### Community 176 - "access-policy.service.js"
+Cohesion: 0.26
+Nodes (12): getAccessPolicy(), resetAccessPolicy(), saveAccessPolicy(), assertEnum(), deepMerge(), DEFAULT_POLICY, ENUMS, getPolicy() (+4 more)
 
 ### Community 177 - "timezone.js"
 Cohesion: 0.39
 Nodes (5): formatInSiteTz(), getSiteLocale(), getSiteTimeZone(), LOCALE_TZ, timezoneLabel()
 
 ### Community 178 - "upload.js"
-Cohesion: 0.10
-Nodes (17): requireRole(), CHAT_MIME_EXT, chatStorage, CTF_BLOCKED_EXTENSIONS, ctfStorage, DANGEROUS_UPLOAD_EXT, ensureDir(), OSINT_ALLOWED_EXT (+9 more)
+Cohesion: 0.11
+Nodes (16): requireRole(), CHAT_MIME_EXT, CTF_BLOCKED_EXTENSIONS, ctfStorage, DANGEROUS_UPLOAD_EXT, ensureDir(), OSINT_ALLOWED_EXT, osintStorage (+8 more)
 
 ### Community 179 - "tunnel.service.js"
 Cohesion: 0.27
@@ -780,14 +786,6 @@ Nodes (9): conn, copied, dbPath, execFileAsync, extractZipCsv(), inboxDir, root,
 Cohesion: 0.43
 Nodes (6): bindPlannerPanelEvents(), esc(), loadPlannerData(), PRIORITY_LABEL, renderPlannerPanel(), STATUS_LABEL
 
-### Community 182 - "article.service.js"
-Cohesion: 0.24
-Nodes (14): listArticles(), createArticle(), listArticles(), submitArticle(), updateArticle(), assertAuthorAccess(), create(), getById() (+6 more)
-
-### Community 183 - "seed-course-content.js"
-Cohesion: 0.26
-Nodes (10): buildSections(), buildTrackCourse(), callout(), cards(), COURSES, heading(), run(), text() (+2 more)
-
 ### Community 184 - "osint-parquet-search.py"
 Cohesion: 0.70
 Nodes (4): _digits(), _fail(), main(), _quote()
@@ -796,21 +794,9 @@ Nodes (4): _digits(), _fail(), main(), _quote()
 Cohesion: 0.52
 Nodes (5): bindTelegramPanelEvents(), esc(), fillChatSelect(), hydrateTelegramDialogs(), renderTelegramPanel()
 
-### Community 186 - "initSocket"
-Cohesion: 0.44
-Nodes (8): getMessages(), saveMessage(), broadcastRoom(), getOnlineParticipants(), getRoom(), initSocket(), leaveRoom(), roomSockets
-
 ### Community 187 - "getContextBefore"
 Cohesion: 0.20
 Nodes (15): bind(), callBlankLine(), copyState(), save(), getContextBefore(), getLineStyles(), highlightLine(), highlightWorker() (+7 more)
-
-### Community 189 - "listStudentLessons"
-Cohesion: 0.24
-Nodes (7): getStudentSchedule(), listStudentSchedule(), listStudentLessons(), countSafe(), getAdminOverview(), getSiteMonitor(), listTemplates()
-
-### Community 190 - "server/index.js"
-Cohesion: 0.10
-Nodes (21): clearErrors(), reportClientError(), createEvent(), app, io, server, startBackupScheduler(), schedule() (+13 more)
 
 ### Community 195 - "user-bot.js"
 Cohesion: 0.38
@@ -821,24 +807,24 @@ Cohesion: 0.43
 Nodes (6): bindOsintPanelEvents(), esc(), fmtSize(), pollJob(), renderOsintPanel(), uploadFile()
 
 ## Knowledge Gaps
-- **403 isolated node(s):** `__dirname`, `markerPath`, `repoRoot`, `./server/config/index.js`, `PORT` (+398 more)
+- **407 isolated node(s):** `__dirname`, `markerPath`, `repoRoot`, `./server/config/index.js`, `PORT` (+402 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **21 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **22 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ValidationError` connect `db/index.js` to `challenge-stage.service.js`, `admin.controller.js`, `api.controller.js`, `webpush.service.js`, `content.service.js`, `external-manual.service.js`, `code-workspace.service.js`, `proxmox.service.js`, `sandbox.service.js`, `circuits.service.js`, `quiz.service.js`, `crm.service.js`, `lab.service.js`, `support.service.js`, `marketing.service.js`, `task.service.js`, `storage.service.js`, `group.service.js`, `payment.service.js`, `tab-access.service.js`, `admin.service.js`, `article.service.js`, `osint-explorer.service.js`, `telegram.service.js`, `server/index.js`, `schedule.service.js`, `git-oauth.service.js`, `telegram.controller.js`, `settings.service.js`, `lab-agent.service.js`, `ctf.service.js`, `conference.service.js`?**
-  _High betweenness centrality (0.023) - this node is a cross-community bridge._
-- **Why does `db` connect `db/index.js` to `challenge-stage.service.js`, `admin.controller.js`, `api.controller.js`, `webpush.service.js`, `content.service.js`, `external-manual.service.js`, `ctf-demo.controller.js`, `code-workspace.service.js`, `stats.service.js`, `circuits.service.js`, `quiz.service.js`, `crm.service.js`, `lab.service.js`, `support.service.js`, `telegram-bot.service.js`, `middleware/auth.js`, `marketing.service.js`, `task.service.js`, `storage.service.js`, `group.service.js`, `payment.service.js`, `tab-access.service.js`, `tunnel.service.js`, `admin.service.js`, `article.service.js`, `seed-course-content.js`, `osint-explorer.service.js`, `server/index.js`, `schedule.service.js`, `git-oauth.service.js`, `telegram.controller.js`, `settings.service.js`, `lab-agent.service.js`, `homework-reminder.service.js`, `ctf.service.js`, `conference.service.js`, `attendance.service.js`?**
-  _High betweenness centrality (0.023) - this node is a cross-community bridge._
-- **Why does `NotFoundError` connect `admin.controller.js` to `challenge-stage.service.js`, `api.controller.js`, `db/index.js`, `content.service.js`, `external-manual.service.js`, `code-workspace.service.js`, `stats.service.js`, `circuits.service.js`, `quiz.service.js`, `crm.service.js`, `lab.service.js`, `support.service.js`, `task.service.js`, `storage.service.js`, `group.service.js`, `payment.service.js`, `tab-access.service.js`, `admin.service.js`, `article.service.js`, `osint-explorer.service.js`, `server/index.js`, `schedule.service.js`, `git-oauth.service.js`, `ctf.service.js`, `conference.service.js`, `attendance.service.js`?**
-  _High betweenness centrality (0.014) - this node is a cross-community bridge._
+- **Why does `db` connect `db/index.js` to `challenge.service.js`, `api.controller.js`, `user.service.js`, `webpush.service.js`, `content.service.js`, `external-manual.service.js`, `ctf-demo.controller.js`, `code-workspace.service.js`, `stats.service.js`, `circuits.service.js`, `quiz.service.js`, `crm.service.js`, `lab.service.js`, `support.service.js`, `telegram-bot.service.js`, `app.js`, `marketing.service.js`, `task.service.js`, `storage.service.js`, `ctf.service.js`, `chat.service.js`, `access-policy.service.js`, `payment.service.js`, `config/index.js`, `tab-access.service.js`, `tunnel.service.js`, `admin.service.js`, `osint-explorer.service.js`, `manual.service.js`, `schedule.service.js`, `config`, `errors.js`, `settings.service.js`, `lab-agent.service.js`, `program.service.js`, `referral.service.js`, `group.service.js`, `calendar.service.js`, `NotFoundError`, `conference.service.js`, `challenge-stage.service.js`?**
+  _High betweenness centrality (0.025) - this node is a cross-community bridge._
+- **Why does `ValidationError` connect `errors.js` to `challenge.service.js`, `admin.controller.js`, `api.controller.js`, `user.service.js`, `webpush.service.js`, `content.service.js`, `external-manual.service.js`, `code-workspace.service.js`, `proxmox.service.js`, `sandbox.service.js`, `circuits.service.js`, `quiz.service.js`, `crm.service.js`, `lab.service.js`, `support.service.js`, `telegram-bot.service.js`, `marketing.service.js`, `task.service.js`, `storage.service.js`, `ctf.service.js`, `chat.service.js`, `access-policy.service.js`, `payment.service.js`, `config/index.js`, `tab-access.service.js`, `admin.service.js`, `osint-explorer.service.js`, `manual.service.js`, `schedule.service.js`, `config`, `settings.service.js`, `lab-agent.service.js`, `db/index.js`, `program.service.js`, `referral.service.js`, `group.service.js`, `calendar.service.js`, `conference.service.js`, `challenge-stage.service.js`?**
+  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+- **Why does `config` connect `config` to `api.controller.js`, `user.service.js`, `webpush.service.js`, `getLabPublicConfig`, `ctf-demo.controller.js`, `code-workspace.service.js`, `proxmox.service.js`, `sandbox.service.js`, `createApp`, `telegram-bot.service.js`, `app.js`, `marketing.service.js`, `task.service.js`, `auth.controller.js`, `storage.service.js`, `ctf.service.js`, `chat.service.js`, `payment.service.js`, `config/index.js`, `upload.js`, `seed.js`, `tunnel.service.js`, `osint-explorer.service.js`, `settings.service.js`, `lab-agent.service.js`, `db/index.js`, `referral.service.js`, `conference.service.js`, `challenge-stage.service.js`?**
+  _High betweenness centrality (0.017) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `addEditorMethods()` (e.g. with `onKeyDown()` and `onKeyUp()`) actually correct?**
   _`addEditorMethods()` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `__dirname`, `markerPath`, `repoRoot` to the rest of the system?**
-  _403 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _407 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `codemirror.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.038644688644688646 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0397980974568045 - nodes in this community are weakly interconnected._
 - **Should `javascript.js` be split into smaller, more focused modules?**
   _Cohesion score 0.08878602987586787 - nodes in this community are weakly interconnected._

@@ -243,6 +243,7 @@ async function load() {
     adminNavBadges.applications = overviewData.applications?.filter((app) => app.status === 'pending').length || 0;
     adminNavBadges.messages = overviewData.messagesUnread || 0;
     adminNavBadges.crm = overviewData.crmOpen || 0;
+    adminNavBadges.telegram = overviewData.telegramUnread || 0;
   }
   if (role === 'teacher' || (role === 'owner' && (ownerTab === 'tasks' || ownerTab === 'homework'))) {
     try {

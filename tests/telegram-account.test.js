@@ -25,6 +25,7 @@ test('admin telegram panel uses API ID/hash and chat selects, not BotFather toke
   assert.doesNotMatch(settings.slice(settings.indexOf('function getTelegramSettingsPublic'), settings.indexOf('export function saveTelegramSettings')), /session: cfg.session/);
   assert.match(routes, /telegram\/login\/code/);
   assert.match(routes, /telegram\/dialogs/);
+  assert.match(panel, /data-tg-mode="hw"/);
 });
 
 test('telegram client layer is MTProto and never logs secrets', () => {

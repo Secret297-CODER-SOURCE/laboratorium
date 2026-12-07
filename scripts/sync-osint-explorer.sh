@@ -13,7 +13,10 @@ if [ ! -f "$SRC/catalog.sqlite" ] || [ ! -d "$SRC/datasets" ]; then
 fi
 
 echo "[osint] $SRC -> $DEST"
-mkdir -p "$DEST/datasets"
-rsync -a --info=progress2 "$SRC/catalog.sqlite" "$DEST/catalog.sqlite"
-rsync -a --info=progress2 "$SRC/datasets/" "$DEST/datasets/"
+# macOS rsync has no --info=progress2; --progress works on Apple and GNU.
+case "$DEST" in
+  *:*) ;;
+  *) mkdir -p "$DEST/datasets" ;;
+esac
+rsync -a --progress "$SRC/" "$DEST/"
 echo "[osint] done"

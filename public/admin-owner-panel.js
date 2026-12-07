@@ -29,7 +29,7 @@ export function renderOwnerTabs(active = 'overview', badges = {}) {
       { id: 'users', label: 'Користувачі та пошта', icon: 'users' },
       { id: 'access', label: 'Доступ', icon: 'shield' },
       { id: 'billing', label: 'Оплата', icon: 'chart' },
-      { id: 'telegram', label: 'User-bot / Telegram', icon: 'chat' },
+      { id: 'telegram', label: 'User-bot / Telegram', icon: 'chat', badge: badges.telegram },
       { id: 'proxmox', label: 'Proxmox', icon: 'server' },
       { id: 'labs', label: 'Машини', icon: 'database' },
       { id: 'osint', label: 'Бази розвідки', icon: 'target' },
@@ -253,7 +253,7 @@ function renderLinkedServersSidebar(settings, labs = []) {
       </div>
       <div class="px-host-meta">
         <span>tpl ${esc(s.templateVmid || 9000)}</span>
-        <span>${esc(s.storage || 'local-lvm')}</span>
+        <span>${esc(s.storage || 'new-vg')}</span>
         <span>${esc(s.bridge || 'vmbr0')}</span>
       </div>
     </article>`;
@@ -350,7 +350,7 @@ export function renderProxmoxPanel(settings, labPublic = {}, labs = []) {
         <input class="admin-inp" id="px-template" type="number" value="${s.templateVmid || 9000}">
       </label>
       <label>Storage
-        <input class="admin-inp" id="px-storage" value="${esc(s.storage || 'local-lvm')}">
+        <input class="admin-inp" id="px-storage" value="${esc(s.storage || 'new-vg')}">
       </label>
       <label>Bridge
         <input class="admin-inp" id="px-bridge" value="${esc(s.bridge || 'vmbr0')}">
@@ -360,6 +360,15 @@ export function renderProxmoxPanel(settings, labPublic = {}, labs = []) {
       </label>
       <label>CPU cores
         <input class="admin-inp" id="px-cores" type="number" value="${s.vmCores || 2}">
+      </label>
+      <label>Машина баз даних (IP)
+        <input class="admin-inp" id="px-data-host" placeholder="192.168.0.50" value="${esc(s.dataHost || '')}">
+      </label>
+      <label>NFS export
+        <input class="admin-inp" id="px-data-nfs" placeholder="/data/osint" value="${esc(s.dataNfsExport || '/data/osint')}">
+      </label>
+      <label>PostgreSQL database
+        <input class="admin-inp" id="px-data-pg" placeholder="osint" value="${esc(s.dataPostgresDb || 'osint')}">
       </label>
       <div class="admin-form-actions">
         <button type="submit" class="btn btn--primary btn--sm">${icon('check', 'ico ico--sm')}Зберегти Proxmox</button>
@@ -729,6 +738,9 @@ export function bindOwnerPanelEvents(showToast, reload) {
           bridge: document.getElementById('px-bridge').value,
           vmMemoryMb: document.getElementById('px-memory').value,
           vmCores: document.getElementById('px-cores').value,
+          dataHost: document.getElementById('px-data-host').value,
+          dataNfsExport: document.getElementById('px-data-nfs').value,
+          dataPostgresDb: document.getElementById('px-data-pg').value,
         }),
       });
       const extra = res.provisioned?.started ? ` · створення ${res.provisioned.started} VM` : '';

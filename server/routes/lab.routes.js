@@ -17,6 +17,7 @@ router.post('/vm/start', requireTab('dash.lab'), asyncHandler(labCtrl.startVm));
 router.post('/vm/stop', requireTab('dash.lab'), asyncHandler(labCtrl.stopVm));
 router.post('/vm/reset', requireTab('dash.lab'), asyncHandler(labCtrl.resetVm));
 router.get('/vm/system', requireTab('dash.lab'), asyncHandler(labCtrl.getVmSystem));
+router.get('/vm/console', requireTab('dash.lab'), asyncHandler(labCtrl.getVmConsole));
 router.get('/vm/files', requireTab('dash.lab'), asyncHandler(labCtrl.listVmFiles));
 router.get('/vm/file', requireTab('dash.lab'), asyncHandler(labCtrl.readVmFile));
 router.put('/vm/file', requireTab('dash.lab'), asyncHandler(labCtrl.writeVmFile));

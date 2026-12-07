@@ -18,6 +18,7 @@ function mapUserLab(row) {
     proxmoxConfigured: proxmox.isConfigured(),
     agentEnabled: labAgent.isAgentEnabled(),
     consoleUrl: row.proxmox_vmid ? proxmox.getConsoleUrl(row.proxmox_vmid, row.node) : null,
+    consoleEmbed: !!row.proxmox_vmid,
   };
 }
 
@@ -87,11 +88,12 @@ export async function provisionVm(userId, handle) {
     `).run(vmid, userId);
 
     const cloned = await proxmox.cloneVm({ vmid, name: hostname, userId });
-    await proxmox.startVm(vmid, cloned.node);
-    const ip = cloned.ip || `10.10.10.${(userId % 200) + 10}`;
+    // Leave clones stopped: the hypervisor only has a few GB free after the
+    // kept lab VMs. Students start (or the console auto-starts) on demand.
+    const ip = cloned.ip || null;
 
     db.prepare(`
-      UPDATE user_labs SET status = 'running', node = ?, ip = ?, updated_at = datetime('now')
+      UPDATE user_labs SET status = 'stopped', node = ?, ip = ?, updated_at = datetime('now')
       WHERE user_id = ?
     `).run(cloned.node || c.node, ip, userId);
 
@@ -116,7 +118,7 @@ export function scheduleProvisionForStudent(userId, handle) {
         notifyUser(userId, {
           type: 'lab_ready',
           title: 'Ваша лабораторна машина готова',
-          body: vm?.ip ? `IP: ${vm.ip}` : null,
+          body: vm?.ip ? `IP: ${vm.ip}` : 'Запустіть її в кабінеті, щоб відкрити консоль',
           link: '/dashboard.html?tab=lab',
         });
       })
@@ -450,6 +452,56 @@ function requireOwnVm(userId) {
   const lab = db.prepare('SELECT * FROM user_labs WHERE user_id = ?').get(userId);
   if (!lab?.proxmox_vmid) throw new NotFoundError('Машина ще не створена');
   return lab;
+}
+
+const consoleSessions = new Map();
+const CONSOLE_TTL_MS = 60_000;
+
+function storeConsoleSession(userId, session) {
+  consoleSessions.set(Number(userId), { ...session, exp: Date.now() + CONSOLE_TTL_MS });
+}
+
+export function consumeConsoleSession(userId) {
+  const key = Number(userId);
+  const session = consoleSessions.get(key);
+  if (!session) return null;
+  if (session.exp < Date.now()) {
+    consoleSessions.delete(key);
+    return null;
+  }
+  // Keep it for a reconnect during the same page load; expire naturally.
+  return session;
+}
+
+/** Start the VM if needed, then mint a short-lived VNC proxy ticket. */
+export async function prepareVmConsole(userId) {
+  const lab = requireOwnVm(userId);
+  if (!proxmox.isEnabled()) {
+    const session = {
+      mock: true,
+      vmid: lab.proxmox_vmid,
+      node: lab.node,
+      port: 0,
+      ticket: 'mock-ticket',
+    };
+    storeConsoleSession(userId, session);
+    return { ok: true, mock: true, vmid: lab.proxmox_vmid, consoleUrl: '/lab-console.html' };
+  }
+
+  const current = await proxmox.getVmStatusCurrent(lab.proxmox_vmid, lab.node).catch(() => null);
+  if (current?.status !== 'running') {
+    await startVm(userId);
+  }
+
+  const proxy = await proxmox.createVncProxy(lab.proxmox_vmid, lab.node);
+  storeConsoleSession(userId, {
+    mock: false,
+    vmid: lab.proxmox_vmid,
+    node: lab.node || proxy.node,
+    port: proxy.port,
+    ticket: proxy.ticket,
+  });
+  return { ok: true, mock: false, vmid: lab.proxmox_vmid, consoleUrl: '/lab-console.html' };
 }
 
 export async function getVmSystemInfo(userId) {

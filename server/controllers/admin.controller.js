@@ -21,6 +21,7 @@ import * as referralService from '../services/referral.service.js';
 import * as marketingService from '../services/marketing.service.js';
 import * as supportService from '../services/support.service.js';
 import * as telegramBot from '../services/telegram-bot.service.js';
+import * as telegramOps from '../services/telegram-ops.service.js';
 import { addBounty } from '../services/bounty.service.js';
 import { ForbiddenError, NotFoundError, ValidationError } from '../utils/errors.js';
 import { isAdminRole } from '../utils/roles.js';
@@ -51,6 +52,9 @@ export async function getOverview(req, res) {
       messagesUnread: supportService.getOwnerInboxSummary().unread_count || 0,
       crmOpen: dashboard.crmOpen || 0,
       health: telegramBot.getSiteMonitor(),
+      telegramUnread: (() => {
+        try { return telegramOps.homeworkStats().inboxUnread || 0; } catch { return 0; }
+      })(),
     });
   }
 

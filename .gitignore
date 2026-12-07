@@ -2,3 +2,11 @@ node_modules/
 data/
 .env
 .DS_Store
+.venv-ops/
+scripts/_pve_bootstrap.py
+scripts/_pve_template.py
+scripts/_clone_remaining.py
+scripts/_clone_student_vms.py
+scripts/_link_student_vms.py
+scripts/_pve_swap_and_finish.py
+scripts/_verify_tg_ops.mjs

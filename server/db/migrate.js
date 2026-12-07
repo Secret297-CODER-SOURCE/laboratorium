@@ -1481,7 +1481,184 @@ export function runMigrations(db) {
     );
     CREATE INDEX IF NOT EXISTS idx_osint_investigations_user
       ON osint_investigations(user_id, updated_at);
+
+    CREATE TABLE IF NOT EXISTS telegram_hw_chats (
+      chat_id TEXT PRIMARY KEY,
+      title TEXT,
+      kind TEXT DEFAULT 'homework' NOT NULL,
+      is_active INTEGER DEFAULT 1 NOT NULL,
+      created_at TEXT DEFAULT (datetime('now')) NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS telegram_keyword_rules (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      phrase TEXT NOT NULL,
+      category TEXT NOT NULL,
+      audience TEXT DEFAULT 'any' NOT NULL,
+      match_mode TEXT DEFAULT 'contains' NOT NULL,
+      notify_admin INTEGER DEFAULT 1 NOT NULL,
+      enqueue_hw INTEGER DEFAULT 0 NOT NULL,
+      start_flow_id INTEGER,
+      auto_reply TEXT,
+      is_active INTEGER DEFAULT 1 NOT NULL,
+      created_at TEXT DEFAULT (datetime('now')) NOT NULL,
+      UNIQUE(phrase, category)
+    );
+    CREATE TABLE IF NOT EXISTS telegram_inbox (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      chat_id TEXT NOT NULL,
+      from_username TEXT,
+      body TEXT,
+      category TEXT DEFAULT 'message' NOT NULL,
+      status TEXT DEFAULT 'unread' NOT NULL,
+      tg_message_id TEXT,
+      created_at TEXT DEFAULT (datetime('now')) NOT NULL,
+      replied_at TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_tg_inbox_status ON telegram_inbox(status, created_at);
+    CREATE TABLE IF NOT EXISTS telegram_hw_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      chat_id TEXT NOT NULL,
+      from_username TEXT,
+      linked_user_id INTEGER,
+      phrase TEXT,
+      category TEXT NOT NULL,
+      body TEXT,
+      status TEXT DEFAULT 'pending' NOT NULL,
+      reviewer_note TEXT,
+      created_at TEXT DEFAULT (datetime('now')) NOT NULL,
+      reviewed_at TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_tg_hw_events_status ON telegram_hw_events(status, created_at);
+    CREATE TABLE IF NOT EXISTS telegram_flows (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      audience TEXT DEFAULT 'lead' NOT NULL,
+      trigger_kind TEXT DEFAULT 'keyword' NOT NULL,
+      trigger_phrases TEXT,
+      is_active INTEGER DEFAULT 1 NOT NULL,
+      created_at TEXT DEFAULT (datetime('now')) NOT NULL,
+      updated_at TEXT DEFAULT (datetime('now')) NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS telegram_flow_steps (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      flow_id INTEGER NOT NULL,
+      idx INTEGER NOT NULL,
+      type TEXT NOT NULL,
+      config_json TEXT DEFAULT '{}' NOT NULL,
+      FOREIGN KEY (flow_id) REFERENCES telegram_flows(id) ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS idx_tg_flow_steps ON telegram_flow_steps(flow_id, idx);
+    CREATE TABLE IF NOT EXISTS telegram_flow_sessions (
+      chat_id TEXT PRIMARY KEY,
+      flow_id INTEGER NOT NULL,
+      step_idx INTEGER DEFAULT 0 NOT NULL,
+      waiting INTEGER DEFAULT 0 NOT NULL,
+      updated_at TEXT DEFAULT (datetime('now')) NOT NULL,
+      FOREIGN KEY (flow_id) REFERENCES telegram_flows(id) ON DELETE CASCADE
+    );
+    CREATE TABLE IF NOT EXISTS telegram_canned (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      body TEXT NOT NULL,
+      kind TEXT DEFAULT 'reply' NOT NULL
+    );
   `);
+
+  seedTelegramOps(db);
+}
+
+function seedTelegramOps(db) {
+  const kw = db.prepare(`
+    INSERT OR IGNORE INTO telegram_keyword_rules
+      (phrase, category, audience, notify_admin, enqueue_hw, auto_reply)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `);
+  const keywords = [
+    ['вот дз', 'homework', 'hw', 1, 1, 'Прийняв, дякую. Перевірю і напишу, якщо будуть правки.'],
+    ['вось дз', 'homework', 'hw', 1, 1, 'Прийняв. Якщо треба щось уточнити — напишіть «є питання».'],
+    ['здаю дз', 'homework', 'any', 1, 1, 'Дякую, зафіксував здачу. Статус зʼявиться в кабінеті після перевірки.'],
+    ['здав дз', 'homework', 'any', 1, 1, null],
+    ['сдал дз', 'homework', 'any', 1, 1, null],
+    ['домашка', 'homework', 'hw', 1, 1, null],
+    ['дз:', 'homework', 'hw', 1, 1, null],
+    ['есть вопрос', 'question', 'any', 1, 0, 'Бачу питання. Адмін відповість тут або в кабінеті.'],
+    ['є питання', 'question', 'any', 1, 0, 'Питання прийнято. Якщо терміново — напишіть ще контекст (урок / завдання).'],
+    ['вопрос', 'question', 'hw', 1, 0, null],
+    ['питання', 'question', 'hw', 1, 0, null],
+    ['не розумію', 'question', 'any', 1, 0, 'Ок, розберемо. Напишіть, на якому кроці зупинились.'],
+    ['не понял', 'question', 'any', 1, 0, null],
+    ['хочу курс', 'lead', 'private', 1, 0, null],
+    ['ціна', 'lead', 'private', 1, 0, null],
+    ['стоимость', 'lead', 'private', 1, 0, null],
+    ['записаться', 'lead', 'private', 1, 0, null],
+    ['записатися', 'lead', 'private', 1, 0, null],
+    ['оплатив', 'payment', 'private', 1, 0, 'Дякую. Адмін звірить оплату і відкриє доступ.'],
+    ['оплатил', 'payment', 'private', 1, 0, null],
+  ];
+  for (const row of keywords) kw.run(...row);
+
+  const tpl = db.prepare(`
+    INSERT OR IGNORE INTO telegram_templates (key, title, body) VALUES (?, ?, ?)
+  `);
+  tpl.run('hw_ack', 'Підтвердження здачі ДЗ',
+    'Дякую, домашнє отримав. Перевірю і поверну статус у кабінет / сюди.');
+  tpl.run('question_ack', 'Підтвердження питання',
+    'Питання бачу. Відповім найближчим часом; якщо є скрін або фрагмент коду — надішліть.');
+  tpl.run('course_pitch', 'Офер курсу (ліди)',
+    'Це практична кібер-лабораторія: VM, OSINT, CTF і супровід викладача. Можу розповісти програму, формат і старт — що цікавить насамперед?');
+  tpl.run('course_details', 'Деталі курсу',
+    'Формат: заняття + кабінет з лабораторіями. Є пробний доступ і повний курс. Напишіть «хочу програму» або «ціна» — надішлю коротко без води.');
+
+  const canned = db.prepare('INSERT OR IGNORE INTO telegram_canned (id, title, body, kind) VALUES (?, ?, ?, ?)');
+  canned.run(1, 'ДЗ прийнято', 'Прийняв ДЗ, перевіряю. Якщо будуть правки — напишу окремо.', 'homework');
+  canned.run(2, 'Треба правки', 'Є зауваження по ДЗ. Перегляньте коментар у кабінеті і надішліть виправлення.', 'homework');
+  canned.run(3, 'Питання в роботі', 'Питання в роботі. Відповім, щойно розберу контекст.', 'question');
+  canned.run(4, 'Курс коротко', 'Можу розповісти програму, формат і старт. Що цікавить: практика, розклад чи ціна?', 'lead');
+
+  const flowCount = db.prepare('SELECT COUNT(*) AS n FROM telegram_flows').get()?.n || 0;
+  if (flowCount === 0) {
+    const insFlow = db.prepare(`
+      INSERT INTO telegram_flows (name, audience, trigger_kind, trigger_phrases, is_active)
+      VALUES (?, ?, ?, ?, 1)
+    `);
+    const insStep = db.prepare(`
+      INSERT INTO telegram_flow_steps (flow_id, idx, type, config_json) VALUES (?, ?, ?, ?)
+    `);
+    const lead = insFlow.run(
+      'Лід: курс і деталі',
+      'lead',
+      'keyword',
+      'хочу курс,ціна,стоимость,записаться,записатися,розкажіть,расскажите',
+    );
+    const leadId = lead.lastInsertRowid;
+    insStep.run(leadId, 0, 'send', JSON.stringify({
+      body: 'Доброго дня! Це лаборатория: практика на VM, OSINT і CTF зі супроводом. Що цікавить — програма, формат чи старт?',
+    }));
+    insStep.run(leadId, 1, 'wait', JSON.stringify({ expect: 'any' }));
+    insStep.run(leadId, 2, 'send', JSON.stringify({
+      body: 'Коротко: заняття + кабінет з лабораторіями. Є пробний доступ. Напишіть «програма» або «ціна» — надішлю саме це.',
+    }));
+    insStep.run(leadId, 3, 'notify_admin', JSON.stringify({
+      body: 'Лід у діалозі про курс. Відповісти з адмінки або /reply.',
+    }));
+    insStep.run(leadId, 4, 'end', JSON.stringify({}));
+
+    const student = insFlow.run(
+      'Учень: питання по ДЗ',
+      'student',
+      'keyword',
+      'есть вопрос,є питання,не розумію,не понял,help,допоможи',
+    );
+    const studentId = student.lastInsertRowid;
+    insStep.run(studentId, 0, 'send', JSON.stringify({
+      body: 'Питання прийнято. Напишіть номер уроку / назву задачі і де саме стопор — так швидше допоможу.',
+    }));
+    insStep.run(studentId, 1, 'wait', JSON.stringify({ expect: 'any' }));
+    insStep.run(studentId, 2, 'notify_admin', JSON.stringify({
+      body: 'Учень чекає відповіді по ДЗ/уроку.',
+    }));
+    insStep.run(studentId, 3, 'end', JSON.stringify({}));
+  }
 }
 
 function bootstrapCurrentMonthPayments(db) {

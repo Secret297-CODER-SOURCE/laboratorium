@@ -190,11 +190,14 @@ export const config = {
     tokenSecret: env('PROXMOX_TOKEN_SECRET', ''),
     node: env('PROXMOX_NODE', 'pve'),
     templateVmid: envInt('PROXMOX_TEMPLATE_VMID', 9000),
-    storage: env('PROXMOX_STORAGE', 'local-lvm'),
+    storage: env('PROXMOX_STORAGE', 'new-vg'),
     bridge: env('PROXMOX_BRIDGE', 'vmbr0'),
     vmMemoryMb: envInt('LAB_VM_MEMORY_MB', 4096),
     vmCores: envInt('LAB_VM_CORES', 2),
     rejectUnauthorized: envBool('PROXMOX_REJECT_UNAUTHORIZED', false),
+    dataHost: env('LAB_DATA_HOST', ''),
+    dataNfsExport: env('LAB_DATA_NFS_EXPORT', '/data/osint'),
+    dataPostgresDb: env('LAB_DATA_POSTGRES_DB', 'osint'),
   },
 
   labAgent: {

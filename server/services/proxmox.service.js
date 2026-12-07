@@ -125,6 +125,11 @@ export async function cloneVm({ vmid, name, userId }) {
     // no-op until qemu-guest-agent is also installed and running inside the
     // guest OS itself (must be baked into the template before cloning).
     agent: '1',
+    name,
+    ciuser: 'lab',
+    ipconfig0: 'ip=dhcp',
+    nameserver: '1.1.1.1',
+    searchdomain: 'lab.local',
   });
   await waitForTask(c.node, configUpid);
 
@@ -334,9 +339,37 @@ export async function getVmStatus(vmid, node) {
   return request('GET', `/nodes/${n}/qemu/${vmid}/status/current`);
 }
 
-export function getConsoleUrl(vmid, node) {
+/** In-app student console — never send pupils to the Proxmox login UI. */
+export function getConsoleUrl(vmid, _node) {
+  if (!vmid) return null;
+  return '/lab-console.html';
+}
+
+export function buildPveVncWsUrl({ host, node, vmid, port, ticket }) {
+  const wsHost = String(host || '').replace(/\/$/, '').replace(/^http/, 'ws');
+  const params = new URLSearchParams({
+    port: String(port),
+    vncticket: ticket,
+  });
+  return `${wsHost}/api2/json/nodes/${node}/qemu/${vmid}/vncwebsocket?${params}`;
+}
+
+export async function createVncProxy(vmid, node) {
   const c = cfg();
-  if (!isEnabled() || !vmid) return null;
   const n = node || c.node;
-  return `${c.host.replace(/\/$/, '')}/?console=kvm&novnc=1&vmid=${vmid}&node=${n}`;
+  if (!isEnabled()) {
+    return {
+      mock: true,
+      port: 0,
+      ticket: 'mock-ticket',
+      user: 'mock@pam',
+      node: n,
+      vmid: Number(vmid),
+    };
+  }
+  const data = await request('POST', `/nodes/${n}/qemu/${vmid}/vncproxy`, { websocket: 1 });
+  if (!data?.ticket || data.port == null) {
+    throw new ValidationError('Proxmox: не вдалося відкрити консоль VNC');
+  }
+  return { ...data, node: n, vmid: Number(vmid), mock: false };
 }

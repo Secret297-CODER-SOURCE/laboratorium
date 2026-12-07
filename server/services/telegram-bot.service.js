@@ -5,6 +5,7 @@ import * as settings from './settings.service.js';
 import { getAccessStatus } from './payment.service.js';
 import { listStudentLessons } from './schedule.service.js';
 import * as errorLog from './error-log.service.js';
+import * as ops from './telegram-ops.service.js';
 
 let polling = false;
 
@@ -29,7 +30,14 @@ const ADMIN_MANUAL = `📚 Адмін-бот laboratorium (особистіст�
 /auto_off <id> — вимкнути авто-відповідь
 /link_me — привʼязати цей чат як адмінський
 /link_user <chat_id|@user> <user_id> — привʼязати чат учня
-/set_hw_group — позначити цей чат як групу для ДЗ-нагадувань
+/set_hw_group — додати цей чат до списку груп ДЗ (можна кілька)
+/hw_chats — список чатів ДЗ
+/inbox — непрочитані SMS/повідомлення
+/stats — здача ДЗ і черга на перевірку
+/flows — діалоги n8n-режиму
+/flow_start <id> <chat_id> — запустити потік
+/digest — ранковий зріз inbox + ДЗ
+/followup — пінги по SLA
 
 Учні в цьому ж боті бачать user-bot (/cabinet, /tools, /schedule, /pay), не адмін-команди.
 Моніторинг також у адмінці: ${siteBase()}/admin.html?tab=telegram
@@ -37,7 +45,8 @@ const ADMIN_MANUAL = `📚 Адмін-бот laboratorium (особистіст�
 Підказки:
 • Оплата: /pay_ask → оберіть учнів кнопками → бот надішле шаблон payment_reminder.
 • ДЗ у групу: текст без імен учнів (налаштовується в адмінці / шаблоні homework_group).
-• Авто-відповіді спрацьовують у особистих чатах, якщо немає відкритої admin-команди.`;
+• Ключові фрази «вот дз» / «є питання» ловляться в кількох чатах ДЗ.
+• Авто-відповіді і потоки спрацьовують у особистих чатах, якщо немає відкритої admin-команди.`;
 
 const STUDENT_MANUAL = `👋 User-bot laboratorium — швидкий доступ до школи.
 
@@ -247,8 +256,14 @@ export async function sendLeadTemplate(target) {
   return reply(chatId, tpl?.body || 'Доброго дня! Зацікавив ваш курс — можете розповісти детальніше?');
 }
 
-export async function adminReply(chatId, text) {
+export async function sendOutbound(chatId, text) {
   return reply(chatId, text);
+}
+
+export async function adminReply(chatId, text) {
+  const res = await reply(chatId, text);
+  if (res.ok) ops.markInboxRepliedByChat(chatId);
+  return res;
 }
 
 export async function triggerPayAskForAdmin() {
@@ -268,13 +283,76 @@ export async function sendHomeworkReminderToUser(userId, body) {
   return !!res.ok;
 }
 
-export async function sendHomeworkGroupReminder() {
+function allHomeworkChatIds() {
+  const ids = new Set(ops.hwChatIdSet());
   const c = cfg();
-  const chatId = c.homeworkGroupChatId
-    || db.prepare('SELECT chat_id FROM telegram_chats WHERE is_group_homework = 1 LIMIT 1').get()?.chat_id;
-  if (!chatId) return { ok: false, error: 'no-homework-group' };
+  for (const id of (c.homeworkGroupChatIds || [])) {
+    if (id) ids.add(String(id));
+  }
+  if (c.homeworkGroupChatId) ids.add(String(c.homeworkGroupChatId));
+  const marked = db.prepare('SELECT chat_id FROM telegram_chats WHERE is_group_homework = 1').all();
+  for (const row of marked) ids.add(String(row.chat_id));
+  return [...ids];
+}
+
+export async function sendHomeworkGroupReminder() {
+  const chatIds = allHomeworkChatIds();
+  if (!chatIds.length) return { ok: false, error: 'no-homework-group' };
   const tpl = getTemplate('homework_group');
-  return reply(chatId, tpl?.body || 'Очікую ваші домашні завдання.');
+  const text = tpl?.body || 'Очікую ваші домашні завдання.';
+  let sent = 0;
+  const errors = [];
+  for (const chatId of chatIds) {
+    const res = await reply(chatId, text);
+    if (res.ok) sent += 1;
+    else errors.push(res.error || chatId);
+  }
+  return { ok: sent > 0, sent, total: chatIds.length, error: sent ? undefined : (errors[0] || 'send-failed') };
+}
+
+export async function broadcastToAudience(audience, text) {
+  const body = String(text || '').trim();
+  if (!body) return { ok: false, error: 'empty' };
+  let chats = [];
+  if (audience === 'leads') {
+    chats = db.prepare(`
+      SELECT chat_id FROM telegram_chats
+      WHERE chat_type = 'private' AND is_admin = 0 AND linked_user_id IS NULL
+    `).all();
+  } else {
+    chats = db.prepare(`
+      SELECT chat_id FROM telegram_chats
+      WHERE chat_type = 'private' AND linked_user_id IS NOT NULL
+    `).all();
+  }
+  let sent = 0;
+  for (const row of chats.slice(0, 80)) {
+    const res = await reply(row.chat_id, body);
+    if (res.ok) sent += 1;
+  }
+  return { ok: sent > 0, sent, total: chats.length };
+}
+
+export async function sendAdminDigest() {
+  const c = cfg();
+  if (!c.adminChatId) return { ok: false, error: 'no-admin-chat' };
+  return reply(c.adminChatId, ops.formatDigest());
+}
+
+export async function sendFollowUps() {
+  const c = cfg();
+  const stale = ops.staleInbox(c.slaMinutes || 45);
+  const chats = [...new Set(stale.map((row) => String(row.chat_id)))];
+  let sent = 0;
+  const text = 'Якщо питання ще актуальне — напишіть коротко ще раз. Адмін уже в курсі.';
+  for (const chatId of chats) {
+    const res = await reply(chatId, text);
+    if (res.ok) sent += 1;
+  }
+  if (c.adminChatId) {
+    await reply(c.adminChatId, `Follow-up надіслано: ${sent} з ${chats.length} чатів (SLA ${c.slaMinutes || 45} хв).`);
+  }
+  return { ok: true, sent, total: chats.length };
 }
 
 function tryAutoReply(text) {
@@ -447,7 +525,69 @@ async function handleAdminCommand(msg) {
   }
   if (cmd === '/status') {
     const c = cfg();
-    await reply(chatId, `Telegram: ${c.enabled && c.session ? 'увімкнено' : 'вимкнено'}\nAdmin: @${c.adminUsername || '—'}\nAdmin chat: ${c.adminChatId || chatId}\nДЗ-група: ${c.homeworkGroupChatId || '—'}`);
+    const hw = allHomeworkChatIds();
+    await reply(chatId, `Telegram: ${c.enabled && c.session ? 'увімкнено' : 'вимкнено'}\nAdmin: @${c.adminUsername || '—'}\nAdmin chat: ${c.adminChatId || chatId}\nДЗ-чати: ${hw.length ? hw.join(', ') : '—'}`);
+    return;
+  }
+  if (cmd === '/inbox') {
+    const unread = ops.listInbox({ status: 'unread', limit: 12 });
+    if (!unread.length) {
+      await reply(chatId, 'Inbox порожній.');
+      return;
+    }
+    const lines = unread.map((row) => `#${row.id} ${row.from_username ? `@${row.from_username}` : row.chat_id} [${row.category}]\n${String(row.body || '').slice(0, 180)}\n/reply ${row.chat_id} текст`);
+    await reply(chatId, `Inbox (${unread.length}):\n\n${lines.join('\n\n')}`);
+    return;
+  }
+  if (cmd === '/hw_chats') {
+    const rows = ops.listHwChats();
+    await reply(chatId, rows.length
+      ? rows.map((r) => `${r.is_active ? '•' : '○'} ${r.chat_id} ${r.title || ''}`).join('\n')
+      : 'Немає чатів ДЗ. Додайте /set_hw_group у групі або в адмінці.');
+    return;
+  }
+  if (cmd === '/stats') {
+    const s = ops.homeworkStats();
+    await reply(chatId, [
+      `Сайт: перевірка ${s.site.review} · здано ${s.site.completed} · в роботі ${s.site.taken}`,
+      `Telegram: на перевірку ${s.telegram.pendingReview} · питань ${s.telegram.openQuestions}`,
+      `Inbox непрочитаних: ${s.inboxUnread} · SLA: ${s.slaOpen}`,
+    ].join('\n'));
+    return;
+  }
+  if (cmd === '/flows') {
+    const flows = ops.listFlows();
+    await reply(chatId, flows.length
+      ? flows.map((f) => `#${f.id} [${f.is_active ? 'on' : 'off'}] ${f.name} · ${f.audience} · ${f.trigger_kind}`).join('\n')
+      : 'Потоків немає');
+    return;
+  }
+  if (cmd === '/flow_start') {
+    const m = arg.match(/^(\d+)\s+(\S+)$/);
+    if (!m) {
+      await reply(chatId, 'Використання: /flow_start <id> <chat_id>');
+      return;
+    }
+    try {
+      await ops.startFlowManual(m[2], parseInt(m[1], 10), {
+        sendText: (body) => reply(m[2], body),
+        notifyAdmin: (body) => reply(chatId, body),
+        inboundText: '',
+      });
+      await reply(chatId, `Потік #${m[1]} запущено в ${m[2]}`);
+    } catch (err) {
+      await reply(chatId, err.message || 'Не вдалося запустити потік');
+    }
+    return;
+  }
+  if (cmd === '/digest') {
+    await sendAdminDigest();
+    if (String(chatId) !== String(cfg().adminChatId)) await reply(chatId, 'Дайджест надіслано в admin chat.');
+    return;
+  }
+  if (cmd === '/followup') {
+    const res = await sendFollowUps();
+    await reply(chatId, `Follow-up: ${res.sent}/${res.total}`);
     return;
   }
   if (cmd === '/monitor') {
@@ -508,7 +648,7 @@ async function handleAdminCommand(msg) {
       await reply(chatId, 'Використання: /reply <chat_id> <текст>');
       return;
     }
-    const res = await reply(m[1], m[2]);
+    const res = await adminReply(m[1], m[2]);
     await reply(chatId, res.ok ? 'Відповідь надіслано' : `Помилка: ${res.error}`);
     return;
   }
@@ -544,8 +684,18 @@ async function handleAdminCommand(msg) {
   }
   if (cmd === '/set_hw_group') {
     upsertChat(msg.chat, { isGroupHomework: true });
-    settings.saveTelegramSettings({ homeworkGroupChatId: String(chatId) });
-    await reply(chatId, 'Цей чат позначено для групових нагадувань про ДЗ.');
+    ops.upsertHwChat({
+      chatId,
+      title: msg.chat.title || msg.chat.username || String(chatId),
+      kind: 'homework',
+    });
+    const ids = [...new Set([...allHomeworkChatIds(), String(chatId)])];
+    settings.saveTelegramSettings({
+      homeworkGroupChatId: String(chatId),
+      homeworkGroupChatIds: ids,
+    });
+    await reply(chatId, `Чат додано до груп ДЗ (${ids.length}). Можна мати кілька.`);
+    return;
   }
 }
 
@@ -627,20 +777,109 @@ async function handleUpdate(update) {
     await handleStudentCommand(msg);
     return;
   }
+  if (admin) return;
 
-  if (msg.chat.type === 'private' && text) {
+  const c = cfg();
+  const isPrivate = msg.chat.type === 'private';
+  const hwIds = new Set(allHomeworkChatIds());
+  const isHwChat = hwIds.has(String(msg.chat.id));
+  const linked = linkedUserForChat(msg.chat.id);
+  const isStudent = linked?.role === 'student';
+  const ctx = { isPrivate, isHwChat, isStudent, isNewChat: isPrivate && !linked };
+  const otp = /\b(смс|sms|код\s*(з\s*)?(telegram|телеграм)?|otp)\b/i.test(text);
+  const matches = text ? ops.matchRules(text, ctx) : [];
+  const category = otp
+    ? 'otp'
+    : (matches.find((r) => r.category === 'homework')?.category
+      || matches[0]?.category
+      || (isPrivate ? 'message' : 'message'));
+
+  if (text && (isPrivate || isHwChat || matches.length)) {
+    ops.recordInbox({
+      chatId: msg.chat.id,
+      fromUsername: msg.from?.username || null,
+      body: text,
+      category,
+      tgMessageId: msg.message_id,
+    });
+  }
+
+  let autoSent = false;
+  for (const rule of matches) {
+    if (rule.enqueue_hw || rule.category === 'homework' || rule.category === 'question') {
+      ops.recordHwEvent({
+        chatId: msg.chat.id,
+        fromUsername: msg.from?.username || null,
+        phrase: rule.phrase,
+        category: rule.category,
+        body: text,
+      });
+    }
+  }
+
+  const flowIo = {
+    sendText: (body) => reply(msg.chat.id, body),
+    notifyAdmin: async (body) => {
+      if (c.adminChatId) {
+        await reply(c.adminChatId, `${body}\nВід: ${msg.from?.username ? `@${msg.from.username}` : msg.chat.id} · chat ${msg.chat.id}`);
+      }
+    },
+    inboundText: text,
+  };
+  const session = ops.getSession(String(msg.chat.id));
+  if (text && (session || isPrivate || isHwChat)) {
+    const flowed = await ops.advanceOrStartFlow(String(msg.chat.id), text, ctx, flowIo);
+    if (flowed?.started || flowed?.waiting || flowed?.done) autoSent = true;
+  }
+
+  if (!autoSent) {
+    for (const rule of matches) {
+      if (rule.auto_reply && (isPrivate || isHwChat)) {
+        await reply(msg.chat.id, rule.auto_reply);
+        autoSent = true;
+        break;
+      }
+    }
+  }
+
+  if (isPrivate && text && !autoSent) {
     const auto = tryAutoReply(text);
     if (auto) {
       await reply(msg.chat.id, auto);
-      return;
-    }
-    if (admin) return;
-    const c = cfg();
-    const adminTarget = c.adminChatId;
-    if (adminTarget) {
-      await reply(adminTarget, `✉️ Вхідне від ${msg.from?.username ? `@${msg.from.username}` : msg.chat.id} (chat ${msg.chat.id}):\n${text}\n\nВідповісти: /reply ${msg.chat.id} ваш текст`);
+      autoSent = true;
     }
   }
+
+  const shouldNotify = c.notifyInbox !== false && c.adminChatId && (
+    isPrivate || matches.some((r) => r.notify_admin) || otp
+  );
+  if (shouldNotify) {
+    const quiet = ops.inQuietHours(c);
+    const urgent = otp || category === 'homework' || category === 'payment';
+    if (!quiet || urgent) {
+      await reply(c.adminChatId, ops.formatInboundAlert({
+        from: msg.from?.username ? `@${msg.from.username}` : (msg.from?.first_name || ''),
+        chatId: msg.chat.id,
+        text,
+        category,
+        isPrivate,
+        hw: isHwChat,
+      }));
+    }
+  }
+}
+
+let lastDigestDay = '';
+
+function maybeSendDailyDigest() {
+  const c = cfg();
+  if (!c.enabled || !c.adminChatId) return;
+  const now = new Date();
+  if (now.getHours() !== (c.digestHour ?? 9)) return;
+  const day = now.toISOString().slice(0, 10);
+  if (lastDigestDay === day) return;
+  lastDigestDay = day;
+  sendAdminDigest().catch(() => {});
 }
 
 export function startTelegramBotPolling() {
@@ -652,6 +891,8 @@ export function startTelegramBotPolling() {
       ? '[telegram] MTProto client started'
       : '[telegram] waiting for API ID/hash + session in admin settings');
   });
+  setInterval(maybeSendDailyDigest, 30 * 60 * 1000);
+  setTimeout(maybeSendDailyDigest, 15_000);
 }
 
 export async function restartTelegramClient() {
@@ -661,13 +902,15 @@ export async function restartTelegramClient() {
 }
 
 export function getAdminOverview() {
+  const snapshot = ops.opsSnapshot();
   return {
     settings: settings.getTelegramSettingsPublic(),
     templates: listTemplates(),
     autoReplies: db.prepare('SELECT * FROM telegram_auto_replies ORDER BY id DESC LIMIT 50').all(),
-    chats: db.prepare('SELECT * FROM telegram_chats ORDER BY id DESC LIMIT 50').all(),
+    chats: db.prepare('SELECT * FROM telegram_chats ORDER BY id DESC LIMIT 80').all(),
     pending: db.prepare(`SELECT * FROM telegram_pending WHERE status = 'open' ORDER BY id DESC LIMIT 20`).all(),
     monitor: getSiteMonitor(),
+    ...snapshot,
   };
 }
 

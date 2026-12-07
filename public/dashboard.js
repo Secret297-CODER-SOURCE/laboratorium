@@ -1681,6 +1681,20 @@ async function loadLabPanel() {
         ${showReset ? `<button type="button" class="btn btn--ghost btn--sm" id="lab-reset">${t('Пересоздати')}</button>` : ''}
       </div>
       ${hasVm ? `
+        <div class="lab-section lab-console-section">
+          <div class="lab-section-head">
+            <h4>${icon('server', 'ico ico--sm')}${t('Консоль машини')}</h4>
+            <div class="lab-console-actions">
+              <button type="button" class="btn btn--ghost btn--sm" id="lab-console-reload" title="${t('Оновити')}">${icon('loader', 'ico ico--sm')}</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="lab-console-fs" title="${t('На весь екран')}">${icon('grid', 'ico ico--sm')}</button>
+            </div>
+          </div>
+          <div class="lab-console-wrap" id="lab-console-wrap">
+            ${vm.status === 'running'
+              ? `<iframe id="lab-console-frame" class="lab-console-frame" src="/lab-console.html" title="${t('Консоль VM')}" allow="clipboard-read; clipboard-write"></iframe>`
+              : `<div class="lab-console-placeholder"><p>${t('Запустіть машину, щоб відкрити консоль')}</p>${showStart ? `<button type="button" class="btn btn--primary btn--sm" id="lab-console-start">${t('Запустити')}</button>` : ''}</div>`}
+          </div>
+        </div>
         <div class="lab-section">
           <div class="lab-section-head">
             <h4>${icon('server', 'ico ico--sm')}${t('Система')}</h4>
@@ -1724,6 +1738,14 @@ async function loadLabPanel() {
       loadPorts();
       document.getElementById('lab-system-refresh')?.addEventListener('click', loadSystemInfo);
       document.getElementById('lab-port-add')?.addEventListener('click', addPortFlow);
+      document.getElementById('lab-console-reload')?.addEventListener('click', () => {
+        const frame = document.getElementById('lab-console-frame');
+        if (frame) frame.src = `/lab-console.html?t=${Date.now()}`;
+      });
+      document.getElementById('lab-console-fs')?.addEventListener('click', () => {
+        document.getElementById('lab-console-wrap')?.requestFullscreen?.();
+      });
+      document.getElementById('lab-console-start')?.addEventListener('click', () => labAction('start'));
     }
   } catch (err) {
     content.innerHTML = `<p class="empty-state">${escapeHtml(err.message)}</p>`;

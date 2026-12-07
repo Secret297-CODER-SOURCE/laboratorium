@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab console</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b1016; color: #c8d0d8; font-family: ui-sans-serif, system-ui, sans-serif; }
+    #screen { width: 100%; height: 100%; }
+    #status {
+      position: absolute; z-index: 2; left: 12px; top: 12px;
+      padding: 6px 10px; border-radius: 6px; background: rgba(8,12,18,.78);
+      font-size: 12px; pointer-events: none;
+    }
+    #status[data-ok="1"] { display: none; }
+    .lab-console-mock {
+      height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      gap: 8px; letter-spacing: .04em;
+    }
+    .lab-console-mock code { font-size: 12px; opacity: .7; }
+  </style>
+</head>
+<body>
+  <div id="status">Підключення до консолі…</div>
+  <div id="screen"></div>
+  <script type="module" src="/lab-console.js"></script>
+</body>
+</html>

@@ -95,6 +95,8 @@ test('C7 student tools dock + lab subtabs are wired into the cabinet', () => {
   assert.match(tools, /data-wb="codec-in"/);
   assert.match(tools, /CODEC_FORMATS/);
   assert.match(css, /\.lt-codec-panes/);
+  assert.match(js, /lab-console-frame/);
+  assert.match(css, /\.lab-console-wrap/);
 });
 
 test('C8 in-app user-bot is an assistant, not a second Telegram identity', () => {
